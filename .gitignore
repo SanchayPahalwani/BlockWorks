@@ -6,6 +6,7 @@ target/
 .DS_Store
 *.log
 .env
+.worktrees/
 
 # Internal workflow — never ship
 .claude/
