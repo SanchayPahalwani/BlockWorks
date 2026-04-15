@@ -1,0 +1,9 @@
+{
+  "name": "@blockwork/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'desktop not yet configured'",
+    "build": "echo 'desktop not yet configured'"
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+*.node
+.turbo/
+.DS_Store
+*.log
+.env
+
+# Internal workflow — never ship
+.claude/
+.docs/
+docs/superpowers/
+PROMPTS.md
