@@ -1,0 +1,11 @@
+date,product,region,quantity,price
+2024-01-15,Widget,Europe,100,29.99
+2024-01-16,Gadget,Europe,50,49.99
+2024-01-17,Widget,Asia,200,27.99
+2024-02-01,Gadget,Asia,75,52.99
+2024-02-15,Widget,Europe,150,29.99
+2024-02-20,Doohickey,Americas,300,9.99
+2024-03-01,Widget,Americas,80,31.99
+2024-03-10,Gadget,Europe,60,49.99
+2024-03-15,Doohickey,Asia,120,10.99
+2024-04-01,Widget,Asia,90,28.99
