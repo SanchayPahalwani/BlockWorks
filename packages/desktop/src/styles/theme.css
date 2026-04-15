@@ -1,0 +1,37 @@
+:root {
+  --bg-primary: #0f1117;
+  --bg-secondary: #161922;
+  --bg-tertiary: #1c1f2e;
+  --bg-surface: #21253a;
+  --accent: #4a90d9;
+  --accent-hover: #5ba0e9;
+  --accent-danger: #e94560;
+  --accent-success: #2ecc71;
+  --accent-warning: #f39c12;
+  --text-primary: #e0e0e0;
+  --text-secondary: #8892a4;
+  --text-muted: #555e70;
+  --border: #2a2e3e;
+  --border-light: #353a4a;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --node-width: 220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  overflow: hidden;
+}
+input, select, button { font-family: inherit; font-size: 12px; }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }

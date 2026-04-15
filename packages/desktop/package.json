@@ -2,8 +2,30 @@
   "name": "@blockwork/desktop",
   "version": "0.1.0",
   "private": true,
+  "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "echo 'desktop not yet configured'",
-    "build": "echo 'desktop not yet configured'"
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview"
+  },
+  "dependencies": {
+    "@blockwork/sdk": "workspace:*",
+    "@blockwork/runtime": "workspace:*",
+    "@blockwork/data-engine": "workspace:*",
+    "vue": "^3.5",
+    "pinia": "^3",
+    "@vueuse/core": "^13",
+    "nanoid": "^5",
+    "@vue-flow/core": "^1",
+    "@vue-flow/background": "^1",
+    "electron-store": "^10"
+  },
+  "devDependencies": {
+    "electron": "^36",
+    "electron-vite": "^3",
+    "@vitejs/plugin-vue": "^5",
+    "vite": "^6",
+    "typescript": "^5.7",
+    "@types/node": "^25"
   }
 }
