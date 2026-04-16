@@ -1,5 +1,6 @@
 import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
+import { setupIpc } from './ipc.js'
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -27,7 +28,9 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
-  createWindow()
+  const win = createWindow()
+  const cleanup = setupIpc(win)
+  app.on('before-quit', cleanup)
 })
 
 app.on('window-all-closed', () => {

@@ -1,0 +1,276 @@
+import { BrowserWindow, ipcMain, dialog } from 'electron'
+import { readFileSync, writeFileSync } from 'fs'
+import { Engine } from '@blockwork/data-engine'
+import {
+  createRegistry,
+  createFrameStore,
+  createScheduler,
+  createExecutor,
+  createSchemaGraph,
+} from '@blockwork/runtime'
+import type {
+  EngineAPI,
+  Workflow,
+  BlockDefinition,
+} from '@blockwork/sdk'
+import { defineBlock, arg, port } from '@blockwork/sdk'
+
+export function setupIpc(mainWindow: BrowserWindow): () => void {
+  const engine = new Engine()
+  const registry = createRegistry()
+  const store = createFrameStore()
+
+  let currentWorkflow: Workflow | null = null
+
+  // Build async EngineAPI wrapper around the sync native Engine
+  const engineAPI: EngineAPI = {
+    async loadCsv(path, maxRows) {
+      return engine.loadCsv(path, maxRows ?? undefined)
+    },
+    async schema(frameId) {
+      return engine.schema(frameId) as any
+    },
+    async filter(fid, col, op, val) {
+      return engine.filter(fid, col, op, val)
+    },
+    async aggregate(fid, groupBy, opsJson) {
+      return engine.aggregate(fid, groupBy, opsJson)
+    },
+    async sort(fid, col, asc) {
+      return engine.sort(fid, col, asc)
+    },
+    async toJsonPage(fid, offset, limit) {
+      return engine.toJsonPage(fid, offset, limit)
+    },
+    async getColumnData(fid, col) {
+      return engine.getColumnData(fid, col)
+    },
+    async columnNames(fid) {
+      return engine.columnNames(fid)
+    },
+    async rowCount(fid) {
+      return engine.rowCount(fid)
+    },
+    async dropFrame(fid) {
+      return engine.dropFrame(fid)
+    },
+  }
+
+  // --- Engine handlers ---
+  ipcMain.handle('engine:loadCsv', (_, path: string, maxRows?: number) =>
+    engineAPI.loadCsv(path, maxRows),
+  )
+  ipcMain.handle('engine:schema', (_, frameId: string) => engineAPI.schema(frameId))
+  ipcMain.handle('engine:filter', (_, fid: string, col: string, op: string, val: string) =>
+    engineAPI.filter(fid, col, op, val),
+  )
+  ipcMain.handle('engine:aggregate', (_, fid: string, groupBy: string[], opsJson: string) =>
+    engineAPI.aggregate(fid, groupBy, opsJson),
+  )
+  ipcMain.handle('engine:sort', (_, fid: string, col: string, asc: boolean) =>
+    engineAPI.sort(fid, col, asc),
+  )
+  ipcMain.handle('engine:toJsonPage', (_, fid: string, offset: number, limit: number) =>
+    engineAPI.toJsonPage(fid, offset, limit),
+  )
+  ipcMain.handle('engine:getColumnData', (_, fid: string, col: string) =>
+    engineAPI.getColumnData(fid, col),
+  )
+  ipcMain.handle('engine:columnNames', (_, fid: string) => engineAPI.columnNames(fid))
+  ipcMain.handle('engine:rowCount', (_, fid: string) => engineAPI.rowCount(fid))
+  ipcMain.handle('engine:dropFrame', (_, fid: string) => engineAPI.dropFrame(fid))
+
+  // --- Workflow handlers ---
+  ipcMain.handle('workflow:sync', (_, workflow: Workflow) => {
+    currentWorkflow = workflow
+  })
+
+  ipcMain.handle('workflow:invalidateAndExecute', async (_, nodeId: string) => {
+    if (!currentWorkflow) return
+    const scheduler = createScheduler(currentWorkflow)
+    scheduler.invalidate(nodeId)
+    const plan = scheduler.getExecutionPlan()
+
+    // Schema propagation
+    const schemaGraph = createSchemaGraph(currentWorkflow, registry, store)
+    const schemas = schemaGraph.propagate(nodeId)
+    const schemasObj: Record<string, Record<string, any>> = {}
+    for (const [key, val] of schemas) schemasObj[key] = val
+    mainWindow.webContents.send('workflow:schemasUpdated', schemasObj)
+
+    // Execute
+    const executor = createExecutor(engineAPI, registry, store, currentWorkflow, scheduler)
+    await executor.executePlan(plan, (nid, status) => {
+      mainWindow.webContents.send('workflow:nodeStatus', { nodeId: nid, status })
+    })
+    mainWindow.webContents.send('workflow:executionDone')
+  })
+
+  ipcMain.handle('workflow:executeAll', async () => {
+    if (!currentWorkflow) return
+    const scheduler = createScheduler(currentWorkflow)
+    for (const node of currentWorkflow.nodes) scheduler.invalidate(node.instanceId)
+    const plan = scheduler.getExecutionPlan()
+
+    const schemaGraph = createSchemaGraph(currentWorkflow, registry, store)
+    // Propagate from all source nodes (nodes with no incoming connections)
+    const sourceNodes = currentWorkflow.nodes.filter(
+      (n) => !currentWorkflow!.connections.some((c) => c.to.nodeId === n.instanceId),
+    )
+    for (const src of sourceNodes) schemaGraph.propagate(src.instanceId)
+
+    const executor = createExecutor(engineAPI, registry, store, currentWorkflow, scheduler)
+    await executor.executePlan(plan, (nid, status) => {
+      mainWindow.webContents.send('workflow:nodeStatus', { nodeId: nid, status })
+    })
+    mainWindow.webContents.send('workflow:executionDone')
+  })
+
+  ipcMain.handle('workflow:getAvailableColumns', (_, nodeId: string, portName: string) => {
+    if (!currentWorkflow) return []
+    const schemaGraph = createSchemaGraph(currentWorkflow, registry, store)
+    return schemaGraph.getAvailableColumns(nodeId, portName)
+  })
+
+  ipcMain.handle('workflow:saveWorkflow', (_, path: string) => {
+    if (!currentWorkflow) throw new Error('No workflow to save')
+    const data = JSON.stringify({ version: '1.0', workflow: currentWorkflow }, null, 2)
+    writeFileSync(path, data, 'utf-8')
+  })
+
+  ipcMain.handle('workflow:loadWorkflow', (_, path: string) => {
+    const raw = readFileSync(path, 'utf-8')
+    const parsed = JSON.parse(raw)
+    currentWorkflow = parsed.workflow
+    return currentWorkflow
+  })
+
+  // --- Registry handlers ---
+  ipcMain.handle('registry:listBlocks', () => registry.listBlocks())
+
+  ipcMain.handle('registry:registerDynamic', (_, _manifest, code: string) => {
+    const wrappedCode = `
+      ${code}
+      return typeof block !== 'undefined' ? block : null;
+    `
+    try {
+      const definition = new Function(
+        'defineBlock',
+        'arg',
+        'port',
+        wrappedCode,
+      )(defineBlock, arg, port) as BlockDefinition | null
+      if (!definition)
+        throw new Error('Generated code did not produce a valid block definition')
+      registry.register(definition)
+    } catch (err: any) {
+      throw new Error(`Failed to register dynamic block: ${err.message}`)
+    }
+  })
+
+  // --- AI handler ---
+  ipcMain.handle(
+    'ai:generateBlock',
+    async (_, description: string, name: string | undefined, apiKey: string) => {
+      // SDK types string is populated in Task 7
+      const { SDK_TYPES_STRING } = await import('../src/generated/sdk-types-string.js')
+
+      const systemPrompt = `You are a code generator for the Blockwork SDK.
+Generate a block using the defineBlock() API.
+
+<sdk-types>
+${SDK_TYPES_STRING}
+</sdk-types>
+
+RULES:
+- Use defineBlock() with arg/port builders
+- Use ctx.engine methods for all data operations (filter, aggregate, sort, loadCsv)
+- Call ctx.setOutput() with the result frameId
+- Assign the result of defineBlock() to a variable called "block": const block = defineBlock({...})
+- Only use EngineAPI methods — no raw data manipulation
+- Do NOT use import/export/require — defineBlock, arg, and port are provided as globals
+
+Respond with JSON only (no markdown, no backticks):
+{ "manifest": {...}, "code": "..." }`
+
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          system: systemPrompt,
+          messages: [
+            {
+              role: 'user',
+              content: `Generate a block for: ${description}${name ? `\nBlock name: ${name}` : ''}`,
+            },
+          ],
+        }),
+      })
+
+      if (!response.ok) {
+        const text = await response.text()
+        throw new Error(`AI API error: ${response.status} — ${text}`)
+      }
+
+      const data = (await response.json()) as any
+      const content = data.content?.[0]?.text
+      if (!content) throw new Error('AI returned empty response')
+
+      const parsed = JSON.parse(content)
+      return { manifest: parsed.manifest, code: parsed.code }
+    },
+  )
+
+  // --- FS handlers ---
+  ipcMain.handle(
+    'fs:selectFile',
+    async (_, filters?: { name: string; extensions: string[] }[]) => {
+      const result = await dialog.showOpenDialog(mainWindow, {
+        filters: filters ?? [{ name: 'All Files', extensions: ['*'] }],
+        properties: ['openFile'],
+      })
+      return result.canceled ? null : result.filePaths[0]
+    },
+  )
+
+  ipcMain.handle(
+    'fs:selectSaveFile',
+    async (_, filters?: { name: string; extensions: string[] }[]) => {
+      const result = await dialog.showSaveDialog(mainWindow, {
+        filters: filters ?? [{ name: 'All Files', extensions: ['*'] }],
+      })
+      return result.canceled ? null : (result.filePath ?? null)
+    },
+  )
+
+  // Cleanup function
+  return () => {
+    ipcMain.removeHandler('engine:loadCsv')
+    ipcMain.removeHandler('engine:schema')
+    ipcMain.removeHandler('engine:filter')
+    ipcMain.removeHandler('engine:aggregate')
+    ipcMain.removeHandler('engine:sort')
+    ipcMain.removeHandler('engine:toJsonPage')
+    ipcMain.removeHandler('engine:getColumnData')
+    ipcMain.removeHandler('engine:columnNames')
+    ipcMain.removeHandler('engine:rowCount')
+    ipcMain.removeHandler('engine:dropFrame')
+    ipcMain.removeHandler('workflow:sync')
+    ipcMain.removeHandler('workflow:invalidateAndExecute')
+    ipcMain.removeHandler('workflow:executeAll')
+    ipcMain.removeHandler('workflow:getAvailableColumns')
+    ipcMain.removeHandler('workflow:saveWorkflow')
+    ipcMain.removeHandler('workflow:loadWorkflow')
+    ipcMain.removeHandler('registry:listBlocks')
+    ipcMain.removeHandler('registry:registerDynamic')
+    ipcMain.removeHandler('ai:generateBlock')
+    ipcMain.removeHandler('fs:selectFile')
+    ipcMain.removeHandler('fs:selectSaveFile')
+  }
+}
