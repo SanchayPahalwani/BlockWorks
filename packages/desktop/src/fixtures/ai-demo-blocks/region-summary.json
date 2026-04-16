@@ -1,0 +1,16 @@
+{
+  "description": "Group data by a category column and count the rows in each group",
+  "manifest": {
+    "id": "@ai/region-summary",
+    "version": "0.1.0",
+    "name": "Region Summary",
+    "description": "Count rows grouped by a category column",
+    "inputs": [{ "name": "data", "schema": "flexible", "description": "Input data" }],
+    "outputs": [{ "name": "summary", "schema": "flexible", "description": "Counts per group" }],
+    "args": [
+      { "name": "groupBy", "type": "columnSelect", "sourcePort": "data", "label": "Group By" },
+      { "name": "countColumn", "type": "columnSelect", "sourcePort": "data", "label": "Count Column" }
+    ]
+  },
+  "code": "const block = defineBlock({ id: '@ai/region-summary', version: '0.1.0', name: 'Region Summary', description: 'Count rows grouped by a category column', inputs: { data: port.flexible('Input data') }, outputs: { summary: port.flexible('Counts per group') }, args: { groupBy: arg.columnSelect('data', { label: 'Group By' }), countColumn: arg.columnSelect('data', { label: 'Count Column' }) }, outputSchema(inputs, args) { if (!inputs.data) return { summary: null }; const columns = []; const groupCol = inputs.data.columns.find(c => c.name === args.groupBy); if (groupCol) columns.push({ name: groupCol.name, dtype: 'String' }); columns.push({ name: 'count_' + (args.countColumn || 'rows'), dtype: 'Float64' }); return { summary: { columns, rowCount: 0 } }; }, validate(args, inputs) { const errors = []; if (!inputs.data) errors.push({ message: 'Connect input data' }); if (!args.groupBy) errors.push({ arg: 'groupBy', message: 'Pick a group column' }); if (!args.countColumn) errors.push({ arg: 'countColumn', message: 'Pick a count column' }); return errors; }, async run(ctx) { const input = ctx.getInput('data'); if (!input) return; const ops = JSON.stringify([{ column: ctx.args.countColumn, func: 'Count' }]); const frameId = await ctx.engine.aggregate(input.frameId, [ctx.args.groupBy], ops); ctx.setOutput('summary', frameId); } })"
+}

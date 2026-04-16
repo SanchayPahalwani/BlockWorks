@@ -1,21 +1,19 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useWorkflowSync } from './composables/useWorkflowSync'
 import TopBar from './components/shell/TopBar.vue'
 import BlockPalette from './components/shell/BlockPalette.vue'
 import OutputPanel from './components/shell/OutputPanel.vue'
 import BlockCanvas from './components/canvas/BlockCanvas.vue'
+import AIBlockGenerator from './components/ai/AIBlockGenerator.vue'
 
 useWorkflowSync()
 
-function handleOpenAIGenerator() {
-  // Wired in Task 7
-}
-function handleSave() {
-  // Wired in Task 8
-}
-function handleOpen() {
-  // Wired in Task 8
-}
+const aiModalOpen = ref(false)
+
+function handleOpenAIGenerator() { aiModalOpen.value = true }
+function handleSave() { /* Task 8 */ }
+function handleOpen() { /* Task 8 */ }
 </script>
 
 <template>
@@ -32,6 +30,7 @@ function handleOpen() {
     <section class="output">
       <OutputPanel />
     </section>
+    <AIBlockGenerator v-model:open="aiModalOpen" />
   </div>
 </template>
 
