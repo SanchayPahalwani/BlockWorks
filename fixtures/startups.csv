@@ -1,0 +1,201 @@
+company,sector,stage,funding_m,valuation_m,employees,founded_year,hq_country
+AstraDynamics,SaaS,Series B,56.8,683.4,202,2020,Spain
+ForgeMaterials,SaaS,Seed,2.5,17.9,10,2022,Brazil
+OrbitAI,Climate,Seed,1.4,10.7,12,2019,Japan
+AstraBio,AI/ML,Series A,7,87.1,36,2023,Spain
+CytoHealth,SaaS,Seed,0.5,2.6,11,2018,Germany
+VitaCloud,AI/ML,Series A,21.9,319.2,75,2015,Germany
+HelioBio,Climate,Seed,2,11.7,9,2016,Spain
+ForgeRobotics,Biotech,Series A,4.2,28.4,41,2023,Germany
+VitaSciences,Fintech,Series C,71,1615.6,1073,2018,India
+AtlasVentures,Fintech,Series A,15.8,155.7,48,2015,Japan
+PrismHealth,Cybersecurity,Series A,7.1,48.4,59,2023,USA
+NeuroCore,Fintech,Series A,15,177.8,49,2022,Israel
+NexaAI,SaaS,Series B,18.7,144.4,213,2021,Spain
+AstraNetworks,Cybersecurity,Series A,20,151,52,2019,USA
+LumenCloud,Fintech,Series A,22.7,203.3,88,2018,Brazil
+AtlasHealth,SaaS,Seed,2.8,13.7,12,2021,Israel
+QuantumRobotics,Biotech,Seed,0.6,6.3,7,2022,India
+HelioDynamics,Climate,Seed,3.4,23.1,26,2017,India
+LumenBio,SaaS,Series B,66.7,1048.4,279,2020,USA
+EchoSecurity,SaaS,Seed,1.9,7.9,17,2015,Israel
+ZenithHealth,Fintech,Series A,3.5,48.3,35,2019,Japan
+QuantumSystems,Biotech,Seed,2,18.6,29,2019,Germany
+AtlasCore,SaaS,Series C,83.7,1256.4,1153,2017,Spain
+OmniStudios,Fintech,Series D+,360.9,9070.7,4292,2017,India
+TeraHealth,SaaS,Series C,140.4,2800.9,357,2020,Brazil
+OmniHealth,Fintech,Series C,82.8,1710.1,1077,2019,India
+QuantumBio,Cybersecurity,Series C,198.8,3638.1,1415,2019,UK
+KairoAI,Climate,Series A,15,139.1,99,2019,Japan
+VeroHealth,Fintech,Seed,1,4.2,19,2021,Germany
+VeroWorks,AI/ML,Series A,6.4,84.2,72,2020,Israel
+OrbitSecurity,SaaS,Seed,5,37.8,17,2016,India
+TeraWorks,Fintech,Series A,13.8,183.2,37,2021,UK
+ForgeStudios,Climate,Seed,5,48.4,8,2021,Israel
+HelioAI,AI/ML,Series A,8.1,105.4,23,2019,Israel
+AtlasSecurity,Biotech,Series B,71.6,922.6,199,2020,UK
+AtlasCloud,Biotech,Series A,21.3,170.2,47,2015,USA
+CytoVentures,Fintech,Seed,1.1,12.9,23,2021,Germany
+PrismMaterials,SaaS,Seed,1.3,5.8,22,2022,UK
+PulseCore,Cybersecurity,Series A,13.6,116.6,33,2020,UK
+KairoRobotics,Cybersecurity,Seed,2.1,9.5,11,2024,Germany
+CytoCore,Biotech,Seed,1.3,8.8,13,2022,Spain
+CytoTechnologies,Cybersecurity,Seed,3,28,7,2024,Germany
+KairoMaterials,Fintech,Series B,57.5,1027.8,188,2018,USA
+NexaTechnologies,SaaS,Series B,22.6,341.1,387,2015,Israel
+PulseStudios,Cybersecurity,Seed,1.7,17.2,25,2019,Japan
+PrismLabs,Cybersecurity,Series D+,335.8,3444.4,2822,2024,Brazil
+AtlasSciences,Climate,Seed,4.6,42.6,8,2017,USA
+LumenLabs,Biotech,Series A,11.6,79.1,87,2015,USA
+SynthAI,AI/ML,Series A,6.9,49.2,85,2021,India
+QuantumNetworks,Biotech,Seed,2.3,27.1,29,2021,Brazil
+PrismDynamics,AI/ML,Series A,6,88.2,56,2019,Japan
+OmniLabs,Biotech,Seed,3,16.7,29,2018,India
+SynthRobotics,AI/ML,Series D+,419.5,8482.6,1528,2023,USA
+OrbitWorks,AI/ML,Series A,8.8,53.1,75,2024,Spain
+NexaNetworks,Biotech,Seed,3.5,23.7,16,2022,UK
+SynthTechnologies,Fintech,Series C,155.2,1447.8,482,2019,Japan
+OmniCloud,AI/ML,Series A,16.5,148.5,81,2024,Japan
+KairoAnalytics,Cybersecurity,Series A,23.7,314.9,54,2019,UK
+EchoWorks,Fintech,Seed,2.7,23.3,9,2024,India
+QuantumSecurity,Cybersecurity,Seed,2.9,23.9,29,2023,Germany
+NeuroTechnologies,Cybersecurity,Seed,4,18.9,30,2019,USA
+PrismSystems,AI/ML,Seed,2.4,26.4,29,2016,Israel
+PulseDynamics,AI/ML,Seed,1.7,6.8,22,2018,Spain
+HelioHealth,Biotech,Series A,8.9,121.6,88,2017,USA
+ZenithAnalytics,SaaS,Series B,34.3,467.9,218,2019,USA
+VeroAnalytics,Climate,Series B,74.9,1422.9,111,2020,USA
+ZenithBio,AI/ML,Series A,15.1,222.5,97,2021,Japan
+NeuroDynamics,SaaS,Seed,1.4,9.2,14,2019,UK
+NexaSystems,Biotech,Series A,14.6,170.6,35,2022,USA
+NeuroSciences,Cybersecurity,Series B,33.1,397.9,281,2018,USA
+NeuroMaterials,SaaS,Series A,19.5,279.9,51,2023,India
+PulseBio,SaaS,Series B,66.2,1200.9,328,2018,Japan
+PrismTechnologies,Cybersecurity,Series C,123,2042.7,1149,2018,Japan
+LumenNetworks,Climate,Series C,171.7,2337.6,890,2020,Israel
+ForgeTechnologies,AI/ML,Series A,18.2,93.5,37,2021,Israel
+SynthAnalytics,SaaS,Series B,26,258.4,157,2017,USA
+EchoCloud,SaaS,Seed,2.1,22.8,6,2020,Spain
+AstraAnalytics,Cybersecurity,Series D+,185.1,4032.6,1902,2016,Israel
+VeroStudios,SaaS,Seed,3.9,37.7,17,2021,India
+TeraVentures,Climate,Series B,32.8,275.5,237,2023,Spain
+ForgeAnalytics,Climate,Series C,71.4,1626.2,449,2024,Brazil
+ZenithTechnologies,SaaS,Seed,2.3,23.2,12,2022,Germany
+KairoSystems,Cybersecurity,Series A,14.8,179.1,93,2021,India
+KairoCore,AI/ML,Series A,9.5,120.1,26,2023,Brazil
+QuantumLabs,Cybersecurity,Series A,7.4,49.1,25,2017,Brazil
+OmniDynamics,SaaS,Series B,26.7,347.5,102,2019,Japan
+NeuroAnalytics,Fintech,Series A,6.6,93.9,44,2024,Israel
+VeroCore,Biotech,Series D+,369.9,6030,2204,2018,Brazil
+CytoCloud,AI/ML,Series B,46.4,893.4,211,2023,Brazil
+TeraBio,Climate,Seed,3.9,44.6,14,2023,Japan
+LumenSecurity,AI/ML,Series A,7.7,43.7,20,2020,Spain
+VitaCore,Fintech,Series A,18.4,174.4,71,2020,Spain
+VitaMaterials,AI/ML,Series A,9.9,84.2,96,2019,UK
+VitaTechnologies,Biotech,Seed,4.5,43.1,26,2018,Germany
+LumenVentures,SaaS,Series A,13.6,191.2,52,2022,Brazil
+AtlasLabs,Cybersecurity,Series D+,240.1,6363.6,3386,2019,USA
+CytoMaterials,Fintech,Seed,1,9.9,8,2017,Spain
+HelioVentures,Biotech,Series C,105.6,1719.6,1241,2022,Germany
+EchoDynamics,AI/ML,Seed,0.6,4.2,23,2024,USA
+ForgeWorks,Climate,Series A,18.6,111.9,42,2022,Spain
+PrismNetworks,Cybersecurity,Series A,9,106.9,24,2023,UK
+NexaSecurity,Fintech,Series B,28.6,525.4,123,2023,Brazil
+KairoNetworks,Cybersecurity,Seed,3.5,34.4,20,2015,Germany
+NeuroWorks,AI/ML,Seed,1.2,9.2,23,2024,UK
+NeuroAI,AI/ML,Seed,5,36.1,21,2018,Germany
+TeraStudios,Fintech,Series A,6,52.1,90,2015,Germany
+EchoHealth,Climate,Seed,3.1,19.6,30,2019,Israel
+TeraSystems,AI/ML,Seed,2.8,19.9,14,2017,UK
+PrismCloud,Cybersecurity,Series B,21.7,226.1,388,2017,Brazil
+NexaLabs,Cybersecurity,Series A,10.7,96.3,92,2020,UK
+SynthCloud,Fintech,Series B,16.6,144.4,318,2023,USA
+VitaAI,Climate,Seed,1,9.1,11,2024,UK
+NexaCloud,SaaS,Series D+,471.5,9412.6,3559,2017,Japan
+QuantumHealth,Cybersecurity,Seed,1.3,11.7,10,2024,Germany
+KairoDynamics,Fintech,Series A,17.6,189.8,31,2020,USA
+PulseSciences,Fintech,Seed,1.5,13.9,17,2024,India
+OmniRobotics,Fintech,Seed,3.9,18.5,29,2019,UK
+ForgeDynamics,AI/ML,Seed,1.1,7.2,22,2020,India
+CytoNetworks,Fintech,Series A,5.9,62,70,2018,Israel
+TeraMaterials,Climate,Seed,4.6,32.9,21,2021,Japan
+PrismRobotics,Climate,Series D+,319.1,8771.4,4901,2019,UK
+OmniSciences,Climate,Series C,55.9,697.6,401,2021,Japan
+VitaWorks,Climate,Seed,0.8,4.6,22,2017,Spain
+PrismAI,Biotech,Seed,2.2,23.8,11,2021,Germany
+OrbitBio,Fintech,Series A,7.1,105,26,2021,Israel
+PrismAnalytics,SaaS,Seed,4.1,48.8,16,2017,Japan
+NexaVentures,SaaS,Series A,17.4,123.5,82,2018,Japan
+PulseLabs,Biotech,Seed,1.5,12.1,27,2024,Israel
+ZenithVentures,Fintech,Series B,56.4,558.1,166,2020,Israel
+LumenTechnologies,Fintech,Seed,3.7,21.6,29,2018,Spain
+EchoStudios,AI/ML,Seed,2.6,22.2,17,2024,India
+HelioWorks,Biotech,Series A,24.6,143.4,43,2018,UK
+HelioSecurity,AI/ML,Series B,60.9,983.4,106,2021,USA
+CytoStudios,AI/ML,Series D+,400.6,4481.8,1659,2015,USA
+CytoAnalytics,Fintech,Seed,2,11,15,2017,USA
+ForgeSciences,Climate,Series C,123.3,2073.4,857,2018,Japan
+OrbitSystems,Cybersecurity,Series A,12.6,177.3,41,2018,Germany
+QuantumCloud,SaaS,Series A,20.5,271.4,25,2015,Israel
+AstraSciences,AI/ML,Series C,150.2,3172.2,1061,2020,USA
+KairoVentures,Climate,Seed,2,13.8,15,2018,India
+OmniVentures,SaaS,Seed,4.9,22.6,14,2017,UK
+HelioCloud,SaaS,Seed,0.8,6.4,10,2023,USA
+OrbitDynamics,AI/ML,Series C,112,2605.5,1393,2015,USA
+ForgeAI,Biotech,Series A,6.4,57.9,38,2018,USA
+TeraAnalytics,Biotech,Series A,7.8,67.8,25,2017,Israel
+PrismStudios,Biotech,Series A,10,137.9,89,2020,Israel
+OrbitCore,Fintech,Seed,1.3,8.5,16,2016,UK
+PulseWorks,SaaS,Seed,3.6,39.2,13,2016,Germany
+NexaHealth,Biotech,Series B,25.8,165.6,391,2021,Spain
+CytoRobotics,AI/ML,Seed,3.6,21.4,11,2021,USA
+OrbitStudios,Climate,Seed,1.8,8.1,23,2017,UK
+CytoWorks,AI/ML,Seed,3,12,28,2024,UK
+LumenAI,Climate,Seed,4.6,25,8,2024,Spain
+VeroDynamics,Climate,Series A,3,29.5,69,2019,India
+OrbitNetworks,AI/ML,Series A,5.4,36.2,95,2018,USA
+QuantumSciences,SaaS,Series D+,228.7,5783.4,4810,2016,USA
+PulseAI,AI/ML,Series A,15.5,185,57,2017,Israel
+PulseTechnologies,SaaS,Seed,1.1,4.6,15,2015,Japan
+TeraAI,SaaS,Seed,4.5,20.2,15,2018,India
+VitaLabs,AI/ML,Series A,15.9,211.1,96,2019,India
+AstraVentures,AI/ML,Seed,1,11,5,2023,Israel
+HelioSystems,AI/ML,Seed,1.1,4.8,24,2022,Brazil
+NexaStudios,AI/ML,Seed,1.9,11.3,22,2022,Israel
+AstraTechnologies,Cybersecurity,Series C,105.3,2475.4,1084,2023,Spain
+KairoBio,AI/ML,Seed,1.8,19,16,2017,India
+VeroNetworks,Cybersecurity,Series A,17.1,94.4,87,2016,Japan
+NexaBio,Fintech,Seed,4.9,31.6,23,2024,Japan
+AtlasNetworks,Climate,Series A,8.1,97.9,98,2018,Japan
+ZenithDynamics,SaaS,Series B,37.6,627.1,308,2017,Brazil
+PulseSystems,Biotech,Seed,0.8,6.9,20,2024,USA
+OmniBio,Fintech,Series A,22,133.3,37,2024,Germany
+OrbitVentures,Cybersecurity,Series C,69.8,678.3,420,2024,Spain
+KairoStudios,Fintech,Seed,3.9,19.6,27,2022,Japan
+PrismCore,SaaS,Series A,13.4,138.4,76,2017,Spain
+AtlasMaterials,Biotech,Series A,6.3,81,98,2020,Germany
+OmniNetworks,Biotech,Seed,4.8,40.5,18,2022,India
+HelioTechnologies,AI/ML,Seed,3.8,38.9,20,2018,Germany
+TeraSciences,Biotech,Series B,50.2,436.1,109,2020,USA
+CytoSystems,Cybersecurity,Series C,135.6,2098.7,819,2023,UK
+VeroAI,SaaS,Seed,2.1,9.7,12,2020,India
+VeroSciences,Fintech,Seed,0.7,5,18,2019,Japan
+AtlasDynamics,Biotech,Series A,14,159.1,38,2021,Israel
+HelioNetworks,Climate,Series D+,365.7,4584.4,1332,2022,Israel
+OrbitHealth,Fintech,Seed,2.5,16.6,15,2017,Israel
+AstraMaterials,Biotech,Seed,4.2,40.2,16,2021,India
+VitaStudios,AI/ML,Series C,126.4,2004.6,522,2015,Japan
+OmniWorks,SaaS,Series B,18.3,148,344,2021,India
+VeroRobotics,Fintech,Series D+,426.2,5224.7,3371,2018,Spain
+HelioCore,Fintech,Seed,3.4,36.9,22,2023,Japan
+NeuroHealth,Climate,Series C,128.4,1370.7,548,2016,Spain
+OmniAI,Climate,Series C,84.4,1218.1,405,2022,Brazil
+PulseVentures,Fintech,Seed,3.8,25.3,9,2015,Japan
+QuantumMaterials,Fintech,Series A,11.1,96.8,87,2023,Spain
+OrbitMaterials,Cybersecurity,Series B,41.3,310.5,351,2021,UK
+OrbitAnalytics,Cybersecurity,Series A,13.6,186,32,2022,Germany
+QuantumDynamics,Biotech,Series A,17,101.7,66,2016,UK
+ZenithAI,SaaS,Series C,133.7,1932.3,1355,2023,Spain
+AtlasTechnologies,Biotech,Seed,2.4,20.5,17,2015,Japan
+EchoSciences,Biotech,Series A,9.1,117.5,54,2015,Spain
+NeuroRobotics,AI/ML,Series A,20.6,173.6,21,2017,Israel
