@@ -12,10 +12,11 @@ A reactive visual data pipeline builder. Compose CSV transformations through a n
 
 ## The SDK
 
-A new block is 25 lines of TypeScript. Here is the entire Filter block:
+A new block is ~35 lines of typed TypeScript. Here is the entire Filter block:
 
 ```typescript
 import { defineBlock, arg, port } from '@blockwork/sdk'
+import type { ValidationError } from '@blockwork/sdk'
 
 export default defineBlock({
   id: '@blockwork/filter-transform',
@@ -28,7 +29,7 @@ export default defineBlock({
 
   args: {
     column:   arg.columnSelect('data', { label: 'Column' }),
-    operator: arg.enum(['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'contains', 'startsWith'], { label: 'Operator', default: 'eq' }),
+    operator: arg.enum(['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'contains', 'startsWith'] as const, { label: 'Operator', default: 'eq' }),
     value:    arg.string({ label: 'Value' }),
   },
 
