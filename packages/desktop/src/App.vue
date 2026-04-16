@@ -1,13 +1,37 @@
 <script setup lang="ts">
-// Placeholder — composables and components added in later tasks
+import { useWorkflowSync } from './composables/useWorkflowSync'
+import TopBar from './components/shell/TopBar.vue'
+import BlockPalette from './components/shell/BlockPalette.vue'
+import OutputPanel from './components/shell/OutputPanel.vue'
+
+useWorkflowSync()
+
+function handleOpenAIGenerator() {
+  // Wired in Task 7
+}
+function handleSave() {
+  // Wired in Task 8
+}
+function handleOpen() {
+  // Wired in Task 8
+}
 </script>
 
 <template>
   <div class="app-shell">
-    <div class="sidebar">Blocks</div>
-    <div class="topbar">Blockwork</div>
-    <div class="canvas">Canvas</div>
-    <div class="output">Output</div>
+    <aside class="sidebar">
+      <BlockPalette @open-ai-generator="handleOpenAIGenerator" />
+    </aside>
+    <header class="topbar">
+      <TopBar @save="handleSave" @open="handleOpen" />
+    </header>
+    <main class="canvas">
+      <!-- BlockCanvas comes in Task 6 -->
+      <div class="canvas-placeholder">Canvas (Task 6)</div>
+    </main>
+    <section class="output">
+      <OutputPanel />
+    </section>
   </div>
 </template>
 
@@ -19,8 +43,15 @@
   height: 100vh;
   overflow: hidden;
 }
-.sidebar { grid-column: 1; grid-row: 1 / 4; border-right: 1px solid var(--border); padding: 12px; }
-.topbar { grid-column: 2; grid-row: 1; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; }
-.canvas { grid-column: 2; grid-row: 2; }
-.output { grid-column: 2; grid-row: 3; border-top: 1px solid var(--border); }
+.sidebar {
+  grid-column: 1; grid-row: 1 / 4;
+  border-right: 1px solid var(--border);
+  padding: 12px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.topbar { grid-column: 2; grid-row: 1; border-bottom: 1px solid var(--border); }
+.canvas { grid-column: 2; grid-row: 2; overflow: hidden; background: var(--bg-primary); }
+.canvas-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 12px; }
+.output { grid-column: 2; grid-row: 3; border-top: 1px solid var(--border); overflow: hidden; }
 </style>
