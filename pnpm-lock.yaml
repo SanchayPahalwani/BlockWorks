@@ -27,6 +27,30 @@ importers:
         specifier: ^3
         version: 3.2.4(@types/node@25.6.0)
 
+  blocks/file-loader:
+    dependencies:
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  blocks/filter-transform:
+    dependencies:
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  blocks/sort:
+    dependencies:
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  blocks/statistics:
+    dependencies:
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
   packages/cli:
     dependencies:
       '@blockwork/sdk':
@@ -54,12 +78,24 @@ importers:
       '@blockwork/data-engine':
         specifier: workspace:*
         version: link:../data-engine
+      '@blockwork/file-loader':
+        specifier: workspace:*
+        version: link:../../blocks/file-loader
+      '@blockwork/filter-transform':
+        specifier: workspace:*
+        version: link:../../blocks/filter-transform
       '@blockwork/runtime':
         specifier: workspace:*
         version: link:../runtime
       '@blockwork/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@blockwork/sort':
+        specifier: workspace:*
+        version: link:../../blocks/sort
+      '@blockwork/statistics':
+        specifier: workspace:*
+        version: link:../../blocks/statistics
       '@vue-flow/background':
         specifier: ^1
         version: 1.3.2(@vue-flow/core@1.48.2(vue@3.5.32(typescript@5.9.3)))(vue@3.5.32(typescript@5.9.3))

@@ -1,0 +1,7 @@
+{
+  "name": "@blockwork/filter-transform",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "private": true,
+  "dependencies": { "@blockwork/sdk": "workspace:*" }
+}

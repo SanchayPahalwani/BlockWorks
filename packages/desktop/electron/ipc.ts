@@ -14,10 +14,18 @@ import type {
   BlockDefinition,
 } from '@blockwork/sdk'
 import { defineBlock, arg, port } from '@blockwork/sdk'
+import fileLoader from '@blockwork/file-loader'
+import filterTransform from '@blockwork/filter-transform'
+import sortBlock from '@blockwork/sort'
+import statistics from '@blockwork/statistics'
 
 export function setupIpc(mainWindow: BrowserWindow): () => void {
   const engine = new Engine()
   const registry = createRegistry()
+  registry.register(fileLoader)
+  registry.register(filterTransform)
+  registry.register(sortBlock)
+  registry.register(statistics)
   const store = createFrameStore()
 
   let currentWorkflow: Workflow | null = null
