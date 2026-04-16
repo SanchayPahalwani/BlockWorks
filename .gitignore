@@ -9,6 +9,9 @@ target/
 .env
 .worktrees/
 
+# Benchmark fixture — regenerated at test time
+packages/data-engine/__test__/fixtures/sales_large.csv
+
 # Internal workflow — never ship
 .claude/
 .docs/

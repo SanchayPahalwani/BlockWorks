@@ -10,7 +10,8 @@
   "scripts": {
     "build": "napi build --release",
     "build:debug": "napi build",
-    "test": "vitest run"
+    "test": "vitest run --exclude '**/benchmark.spec.ts'",
+    "bench": "vitest run __test__/benchmark.spec.ts"
   },
   "devDependencies": {
     "@napi-rs/cli": "^2",
