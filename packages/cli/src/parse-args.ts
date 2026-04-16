@@ -21,7 +21,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   }
 
   const name = argv[1]
-  if (!name || name.startsWith('--')) {
+  if (!name || /^--[a-z]/i.test(name)) {
     throw new Error('name is required. Usage: blockwork create <name> [--id <id>] [--dir <dir>]')
   }
 
@@ -44,6 +44,9 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   }
 
   const kebab = toKebab(name)
+  if (kebab === '') {
+    throw new Error('name must contain at least one alphanumeric character')
+  }
   return {
     command: 'create',
     name,

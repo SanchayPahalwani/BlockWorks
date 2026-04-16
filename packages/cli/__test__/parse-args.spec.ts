@@ -43,4 +43,8 @@ describe('parseArgs', () => {
   it('throws on --id without a value', () => {
     expect(() => parseArgs(['create', 'foo', '--id'])).toThrow(/--id requires a value/i)
   })
+
+  it('throws when name has no alphanumeric characters', () => {
+    expect(() => parseArgs(['create', '---'])).toThrow(/alphanumeric/i)
+  })
 })
