@@ -4,7 +4,20 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin()],
+    // Externalize npm deps + the native data-engine, but bundle SDK/runtime/block packages
+    // so their TypeScript sources are compiled by Vite (blocks ship raw index.ts files).
+    plugins: [
+      externalizeDepsPlugin({
+        exclude: [
+          '@blockwork/sdk',
+          '@blockwork/runtime',
+          '@blockwork/file-loader',
+          '@blockwork/filter-transform',
+          '@blockwork/sort',
+          '@blockwork/statistics',
+        ],
+      }),
+    ],
     build: {
       outDir: 'dist-electron',
       rollupOptions: {

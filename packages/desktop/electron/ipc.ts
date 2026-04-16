@@ -93,13 +93,36 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
     currentWorkflow = workflow
   })
 
+  /**
+   * Build a schemasObj keyed by nodeId → { port → FrameSchema | null } using
+   * the FrameStore as the source of truth. Blocks like file-loader don't know
+   * their own output schemas ahead of execution (they return `{ data: null }`
+   * from outputSchema()), so we must pull from the store after execute.
+   */
+  function collectSchemasFromStore(): Record<string, Record<string, any>> {
+    const schemasObj: Record<string, Record<string, any>> = {}
+    if (!currentWorkflow) return schemasObj
+    for (const node of currentWorkflow.nodes) {
+      const outputs = store.getNodeOutputs(node.instanceId)
+      const portSchemas: Record<string, any> = {}
+      for (const [portName, ref] of Object.entries(outputs)) {
+        portSchemas[portName] = { columns: ref.columns, rowCount: ref.rowCount }
+      }
+      if (Object.keys(portSchemas).length > 0) {
+        schemasObj[node.instanceId] = portSchemas
+      }
+    }
+    return schemasObj
+  }
+
   ipcMain.handle('workflow:invalidateAndExecute', async (_, nodeId: string) => {
     if (!currentWorkflow) return
     const scheduler = createScheduler(currentWorkflow)
     scheduler.invalidate(nodeId)
     const plan = scheduler.getExecutionPlan()
 
-    // Schema propagation
+    // Initial schema propagation from outputSchema() — gives downstream nodes
+    // a first guess at their schemas based on static shape inference.
     const schemaGraph = createSchemaGraph(currentWorkflow, registry, store)
     const schemas = schemaGraph.propagate(nodeId)
     const schemasObj: Record<string, Record<string, any>> = {}
@@ -111,6 +134,10 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
     await executor.executePlan(plan, (nid, status) => {
       mainWindow.webContents.send('workflow:nodeStatus', { nodeId: nid, status })
     })
+
+    // After execute, emit authoritative schemas from the FrameStore so
+    // column-select dropdowns populate with real columns.
+    mainWindow.webContents.send('workflow:schemasUpdated', collectSchemasFromStore())
     mainWindow.webContents.send('workflow:executionDone')
   })
 
@@ -131,6 +158,8 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
     await executor.executePlan(plan, (nid, status) => {
       mainWindow.webContents.send('workflow:nodeStatus', { nodeId: nid, status })
     })
+
+    mainWindow.webContents.send('workflow:schemasUpdated', collectSchemasFromStore())
     mainWindow.webContents.send('workflow:executionDone')
   })
 
@@ -230,7 +259,13 @@ Respond with JSON only (no markdown, no backticks):
       const content = data.content?.[0]?.text
       if (!content) throw new Error('AI returned empty response')
 
-      const parsed = JSON.parse(content)
+      // Strip markdown fences if the model returned them despite our instructions.
+      const cleaned = content
+        .replace(/^\s*```(?:json)?\s*\n?/i, '')
+        .replace(/\n?\s*```\s*$/i, '')
+        .trim()
+
+      const parsed = JSON.parse(cleaned)
       return { manifest: parsed.manifest, code: parsed.code }
     },
   )
