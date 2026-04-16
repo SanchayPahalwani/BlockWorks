@@ -3,6 +3,7 @@ import { useWorkflowSync } from './composables/useWorkflowSync'
 import TopBar from './components/shell/TopBar.vue'
 import BlockPalette from './components/shell/BlockPalette.vue'
 import OutputPanel from './components/shell/OutputPanel.vue'
+import BlockCanvas from './components/canvas/BlockCanvas.vue'
 
 useWorkflowSync()
 
@@ -26,8 +27,7 @@ function handleOpen() {
       <TopBar @save="handleSave" @open="handleOpen" />
     </header>
     <main class="canvas">
-      <!-- BlockCanvas comes in Task 6 -->
-      <div class="canvas-placeholder">Canvas (Task 6)</div>
+      <BlockCanvas />
     </main>
     <section class="output">
       <OutputPanel />
