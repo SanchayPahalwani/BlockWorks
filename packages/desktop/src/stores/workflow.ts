@@ -82,6 +82,34 @@ export const useWorkflowStore = defineStore('workflow', () => {
     }
   }
 
+  async function saveWorkflow() {
+    const path = await window.blockwork.fs.selectSaveFile([
+      { name: 'Blockwork Workflow', extensions: ['blockwork', 'json'] },
+    ])
+    if (!path) return
+    // Ensure main process has current workflow state (the sync composable debounces;
+    // call sync directly here to ensure we save the latest state)
+    await window.blockwork.workflow.sync(toWorkflow())
+    await window.blockwork.workflow.saveWorkflow(path)
+  }
+
+  async function loadWorkflow() {
+    const path = await window.blockwork.fs.selectFile([
+      { name: 'Blockwork Workflow', extensions: ['blockwork', 'json'] },
+    ])
+    if (!path) return
+    const workflow = await window.blockwork.workflow.loadWorkflow(path)
+    // Replace store state with loaded workflow (use mutable copies because stored refs hold arrays)
+    nodes.value = [...workflow.nodes]
+    connections.value = [...workflow.connections]
+    // Clear statuses and schemas — they'll repopulate on execute
+    nodeStatuses.value = new Map()
+    outputSchemas.value = {}
+    selectedNodeId.value = null
+    workflowId.value = workflow.id
+    workflowName.value = workflow.name
+  }
+
   return {
     nodes,
     connections,
@@ -100,5 +128,7 @@ export const useWorkflowStore = defineStore('workflow', () => {
     setNodeStatus,
     setOutputSchemas,
     toWorkflow,
+    saveWorkflow,
+    loadWorkflow,
   }
 })

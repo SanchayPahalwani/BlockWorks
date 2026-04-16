@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useWorkflowSync } from './composables/useWorkflowSync'
+import { useWorkflowStore } from './stores/workflow'
 import TopBar from './components/shell/TopBar.vue'
 import BlockPalette from './components/shell/BlockPalette.vue'
 import OutputPanel from './components/shell/OutputPanel.vue'
@@ -8,12 +9,28 @@ import BlockCanvas from './components/canvas/BlockCanvas.vue'
 import AIBlockGenerator from './components/ai/AIBlockGenerator.vue'
 
 useWorkflowSync()
+const workflowStore = useWorkflowStore()
 
 const aiModalOpen = ref(false)
 
 function handleOpenAIGenerator() { aiModalOpen.value = true }
-function handleSave() { /* Task 8 */ }
-function handleOpen() { /* Task 8 */ }
+function handleSave() { workflowStore.saveWorkflow() }
+function handleOpen() { workflowStore.loadWorkflow() }
+
+function onKeyDown(e: KeyboardEvent) {
+  const mod = e.metaKey || e.ctrlKey
+  if (!mod) return
+  if (e.key === 's') {
+    e.preventDefault()
+    handleSave()
+  } else if (e.key === 'o') {
+    e.preventDefault()
+    handleOpen()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeyDown))
+onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
 </script>
 
 <template>
