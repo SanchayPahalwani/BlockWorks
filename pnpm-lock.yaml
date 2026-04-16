@@ -145,6 +145,24 @@ importers:
         specifier: workspace:*
         version: link:../sdk
     devDependencies:
+      '@blockwork/data-engine':
+        specifier: workspace:*
+        version: link:../data-engine
+      '@blockwork/file-loader':
+        specifier: workspace:*
+        version: link:../../blocks/file-loader
+      '@blockwork/filter-transform':
+        specifier: workspace:*
+        version: link:../../blocks/filter-transform
+      '@blockwork/sort':
+        specifier: workspace:*
+        version: link:../../blocks/sort
+      '@blockwork/statistics':
+        specifier: workspace:*
+        version: link:../../blocks/statistics
+      '@types/node':
+        specifier: ^25
+        version: 25.6.0
       typescript:
         specifier: ^5.7
         version: 5.9.3

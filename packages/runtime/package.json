@@ -1,6 +1,8 @@
 {
   "name": "@blockwork/runtime",
   "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -11,7 +13,13 @@
     "@blockwork/sdk": "workspace:*"
   },
   "devDependencies": {
-    "vitest": "^3",
-    "typescript": "^5.7"
+    "@blockwork/data-engine": "workspace:*",
+    "@blockwork/file-loader": "workspace:*",
+    "@blockwork/filter-transform": "workspace:*",
+    "@blockwork/sort": "workspace:*",
+    "@blockwork/statistics": "workspace:*",
+    "@types/node": "^25",
+    "typescript": "^5.7",
+    "vitest": "^3"
   }
 }
