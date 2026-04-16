@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "workflow": {
+    "id": "demo-startup-analysis",
+    "name": "Startup Analysis",
+    "nodes": [
+      {
+        "instanceId": "n1",
+        "blockId": "@blockwork/file-loader",
+        "args": { "filePath": "./startups.csv", "maxRows": 200 },
+        "position": { "x": 100, "y": 200 }
+      },
+      {
+        "instanceId": "n2",
+        "blockId": "@blockwork/filter-transform",
+        "args": { "column": "funding_m", "operator": "gt", "value": "10" },
+        "position": { "x": 400, "y": 200 }
+      },
+      {
+        "instanceId": "n3",
+        "blockId": "@blockwork/statistics",
+        "args": { "groupBy": "sector", "column": "valuation_m", "function": "Mean" },
+        "position": { "x": 700, "y": 150 }
+      },
+      {
+        "instanceId": "n4",
+        "blockId": "@blockwork/sort",
+        "args": { "column": "mean_valuation_m", "ascending": false },
+        "position": { "x": 1000, "y": 150 }
+      }
+    ],
+    "connections": [
+      { "id": "c1", "from": { "nodeId": "n1", "port": "data" },     "to": { "nodeId": "n2", "port": "data" } },
+      { "id": "c2", "from": { "nodeId": "n2", "port": "filtered" }, "to": { "nodeId": "n3", "port": "data" } },
+      { "id": "c3", "from": { "nodeId": "n3", "port": "stats" },    "to": { "nodeId": "n4", "port": "data" } }
+    ]
+  }
+}

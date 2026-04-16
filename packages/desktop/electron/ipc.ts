@@ -1,5 +1,6 @@
 import { BrowserWindow, ipcMain, dialog } from 'electron'
 import { readFileSync, writeFileSync } from 'fs'
+import { dirname, isAbsolute, resolve as resolvePath } from 'node:path'
 import { Engine } from '@blockwork/data-engine'
 import {
   createRegistry,
@@ -18,6 +19,25 @@ import fileLoader from '@blockwork/file-loader'
 import filterTransform from '@blockwork/filter-transform'
 import sortBlock from '@blockwork/sort'
 import statistics from '@blockwork/statistics'
+
+/**
+ * Walk a loaded workflow and resolve relative `filePath` args against the
+ * directory of the workflow file. Absolute paths are left untouched.
+ *
+ * This lets `demo.blockwork` ship with `./startups.csv` and work without
+ * editing paths after clone.
+ */
+function resolveWorkflowPaths(workflow: Workflow, workflowFilePath: string): Workflow {
+  const baseDir = dirname(workflowFilePath)
+  const nodes = workflow.nodes.map((node) => {
+    const fp = node.args?.filePath
+    if (typeof fp === 'string' && fp.length > 0 && !isAbsolute(fp)) {
+      return { ...node, args: { ...node.args, filePath: resolvePath(baseDir, fp) } }
+    }
+    return node
+  })
+  return { ...workflow, nodes }
+}
 
 export function setupIpc(mainWindow: BrowserWindow): () => void {
   const engine = new Engine()
@@ -178,7 +198,7 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
   ipcMain.handle('workflow:loadWorkflow', (_, path: string) => {
     const raw = readFileSync(path, 'utf-8')
     const parsed = JSON.parse(raw)
-    currentWorkflow = parsed.workflow
+    currentWorkflow = resolveWorkflowPaths(parsed.workflow as Workflow, path)
     return currentWorkflow
   })
 
