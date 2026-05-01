@@ -8,6 +8,7 @@
     "bench": "pnpm -F @blockwork/data-engine bench",
     "dev:desktop": "pnpm -F @blockwork/desktop dev",
     "gen:startups": "tsx scripts/generate-startups.ts",
+    "gen:rnaseq": "tsx scripts/generate-rnaseq.ts",
     "lint": "turbo lint"
   },
   "devDependencies": {
