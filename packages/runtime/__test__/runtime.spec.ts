@@ -370,4 +370,48 @@ describe('Executor', () => {
       expect(srcStatus.outputFrameIds.data).toMatch(/^mock_/)
     }
   })
+
+  it('completed status carries outputRowCounts per output port', async () => {
+    const engine = createMockEngine()
+    const reg = createRegistry()
+    const fileLoaderBlock = defineBlock({
+      id: '@test/file-loader',
+      version: '0.1.0',
+      name: 'File Loader',
+      description: 'Loads a CSV',
+      inputs: {},
+      outputs: { out: port.flexible() },
+      args: {},
+      async run(ctx) {
+        const frameId = await ctx.engine.loadCsv('fake.csv')
+        ctx.setOutput('out', frameId)
+      },
+    })
+    reg.register(fileLoaderBlock)
+
+    const workflow: Workflow = {
+      id: 'wf-exec4',
+      name: 'Test',
+      nodes: [
+        { instanceId: 'src', blockId: '@test/file-loader', args: {}, position: { x: 0, y: 0 } },
+      ],
+      connections: [],
+    }
+
+    const store = createFrameStore()
+    const sched = createScheduler(workflow)
+    const exec = createExecutor(engine, reg, store, workflow, sched)
+
+    sched.invalidate('src')
+    const plan = sched.getExecutionPlan()
+
+    const result = await exec.executePlan(plan, () => {})
+
+    const srcStatus = result.get('src')!
+    expect(srcStatus.state).toBe('completed')
+    if (srcStatus.state === 'completed') {
+      expect(srcStatus.outputRowCounts).toBeDefined()
+      expect(srcStatus.outputRowCounts.out).toBe(5)
+    }
+  })
 })

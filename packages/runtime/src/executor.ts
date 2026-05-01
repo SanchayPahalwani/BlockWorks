@@ -155,10 +155,16 @@ export function createExecutor(
 
               const durationMs = Date.now() - startTime
               const outputFrameIds: Record<string, string> = { ...pendingOutputs }
+              const outputRowCounts: Record<string, number> = {}
+              for (const port of Object.keys(pendingOutputs)) {
+                const frameRef = store.get(nodeId, port)
+                if (frameRef) outputRowCounts[port] = frameRef.rowCount
+              }
               const completedStatus: NodeStatus = {
                 state: 'completed',
                 durationMs,
                 outputFrameIds,
+                outputRowCounts,
               }
               statusMap.set(nodeId, completedStatus)
               onStatus(nodeId, completedStatus)

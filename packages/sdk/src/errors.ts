@@ -22,6 +22,7 @@ export type NodeStatus =
       readonly state: 'completed'
       readonly durationMs: number
       readonly outputFrameIds: Record<string, string>
+      readonly outputRowCounts: Record<string, number>
     }
   | {
       readonly state: 'error'

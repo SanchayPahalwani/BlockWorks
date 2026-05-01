@@ -163,12 +163,14 @@ describe('SDK contract tests', () => {
       state: 'completed',
       durationMs: 123,
       outputFrameIds: { result: 'frame-abc' },
+      outputRowCounts: { result: 42 },
     }
 
     expect(status.state).toBe('completed')
     if (status.state === 'completed') {
       expect(status.outputFrameIds).toEqual({ result: 'frame-abc' })
       expect(status.durationMs).toBe(123)
+      expect(status.outputRowCounts).toEqual({ result: 42 })
     }
   })
 
