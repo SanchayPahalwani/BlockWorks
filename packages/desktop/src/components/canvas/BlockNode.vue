@@ -52,6 +52,13 @@ const errorMessage = computed(() => {
   return null
 })
 
+const statsLabel = computed(() => {
+  const s = status.value
+  if (!s || s.state !== 'completed') return null
+  const totalRows = Object.values(s.outputRowCounts).reduce((acc, n) => acc + n, 0)
+  return `${s.durationMs}ms · ${totalRows.toLocaleString()} rows`
+})
+
 function handleArgsUpdate(values: Record<string, unknown>) {
   workflowStore.updateArgs(props.data.instanceId, values)
 }
@@ -94,6 +101,7 @@ function argsAsRecord() {
     </div>
 
     <div v-if="errorMessage" class="node-error">{{ errorMessage }}</div>
+    <div v-if="statsLabel" class="node-stats">{{ statsLabel }}</div>
 
     <!-- Output handles (right) -->
     <Handle
@@ -140,6 +148,16 @@ function argsAsRecord() {
   padding: 6px 10px; font-size: 10px;
   background: rgba(233, 69, 96, 0.12); color: var(--accent-danger);
   border-top: 1px solid var(--border);
+}
+.node-stats {
+  padding: 4px 10px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  color: var(--accent-success);
+  background: rgba(154, 230, 180, 0.06);
+  border-top: 1px solid var(--border);
+  text-align: right;
+  letter-spacing: 0.02em;
 }
 .handle {
   width: 8px !important; height: 8px !important;
