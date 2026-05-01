@@ -91,7 +91,11 @@ const codePreview = computed(() => {
             <button class="btn-ghost" @click="close">Cancel</button>
           </div>
 
-          <div v-if="error" class="error-box">{{ error }}</div>
+          <div v-if="error" class="error-box">
+            <div class="error-title">Couldn't reach Claude</div>
+            <div class="error-detail">{{ error }}</div>
+            <div class="error-hint">No problem — pick a demo block below.</div>
+          </div>
         </section>
 
         <section v-if="result" class="result-section">
@@ -181,7 +185,11 @@ const codePreview = computed(() => {
   background: rgba(233,69,96,0.12); color: var(--accent-danger);
   border: 1px solid var(--accent-danger); border-radius: var(--radius-sm);
   padding: 8px; font-size: 11px;
+  display: flex; flex-direction: column; gap: 4px;
 }
+.error-title { font-weight: 600; }
+.error-detail { color: var(--text-secondary); font-family: var(--font-mono); font-size: 10px; }
+.error-hint { color: var(--text-secondary); font-style: italic; }
 .result-section { border-top: 1px solid var(--border); padding-top: 12px; }
 .result-head { display: flex; align-items: baseline; gap: 8px; }
 .result-title { font-weight: 600; color: var(--text-primary); }
