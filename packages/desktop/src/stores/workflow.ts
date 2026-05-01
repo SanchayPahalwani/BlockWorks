@@ -74,12 +74,14 @@ export const useWorkflowStore = defineStore('workflow', () => {
   }
 
   function toWorkflow(): Workflow {
-    return {
-      id: workflowId.value,
-      name: workflowName.value,
-      nodes: [...nodes.value],
-      connections: [...connections.value],
-    }
+    return JSON.parse(
+      JSON.stringify({
+        id: workflowId.value,
+        name: workflowName.value,
+        nodes: nodes.value,
+        connections: connections.value,
+      }),
+    )
   }
 
   async function saveWorkflow() {
