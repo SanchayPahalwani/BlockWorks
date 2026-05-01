@@ -1,4 +1,4 @@
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError, ColumnSchema } from '@blockwork/sdk'
 
 export default defineBlock({
@@ -9,9 +9,9 @@ export default defineBlock({
   inputs: { data: port.flexible('Input data') },
   outputs: { stats: port.flexible('Aggregated data') },
   args: {
-    groupBy: arg.columnSelect('data', { label: 'Group By' }),
-    column: arg.columnSelect('data', { label: 'Aggregate Column' }),
-    function: arg.enum(['Sum', 'Mean', 'Min', 'Max', 'Count'] as const, { label: 'Function', default: 'Sum' }),
+    groupBy: input.columnSelect('data', { label: 'Group By' }),
+    column: input.columnSelect('data', { label: 'Aggregate Column' }),
+    function: input.enum(['Sum', 'Mean', 'Min', 'Max', 'Count'] as const, { label: 'Function', default: 'Sum' }),
   },
   outputSchema(inputs, args) {
     if (!inputs.data) return { stats: null }

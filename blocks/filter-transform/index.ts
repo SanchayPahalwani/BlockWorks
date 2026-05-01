@@ -1,4 +1,4 @@
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError } from '@blockwork/sdk'
 
 export default defineBlock({
@@ -9,12 +9,12 @@ export default defineBlock({
   inputs: { data: port.flexible('Input data') },
   outputs: { filtered: port.flexible('Filtered rows') },
   args: {
-    column: arg.columnSelect('data', { label: 'Column' }),
-    operator: arg.enum(
+    column: input.columnSelect('data', { label: 'Column' }),
+    operator: input.enum(
       ['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'contains', 'startsWith'] as const,
       { label: 'Operator', default: 'eq' },
     ),
-    value: arg.string({ label: 'Value' }),
+    value: input.string({ label: 'Value' }),
   },
   outputSchema(inputs) {
     if (!inputs.data) return { filtered: null }

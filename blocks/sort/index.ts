@@ -1,4 +1,4 @@
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError } from '@blockwork/sdk'
 
 export default defineBlock({
@@ -9,8 +9,8 @@ export default defineBlock({
   inputs: { data: port.flexible('Input data') },
   outputs: { sorted: port.flexible('Sorted rows') },
   args: {
-    column: arg.columnSelect('data', { label: 'Column' }),
-    ascending: arg.boolean({ label: 'Ascending', default: true }),
+    column: input.columnSelect('data', { label: 'Column' }),
+    ascending: input.boolean({ label: 'Ascending', default: true }),
   },
   outputSchema(inputs) {
     if (!inputs.data) return { sorted: null }

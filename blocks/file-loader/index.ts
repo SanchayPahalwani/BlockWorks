@@ -1,4 +1,4 @@
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError } from '@blockwork/sdk'
 
 export default defineBlock({
@@ -9,8 +9,8 @@ export default defineBlock({
   inputs: {},
   outputs: { data: port.flexible('Loaded data') },
   args: {
-    filePath: arg.file({ label: 'CSV File' }),
-    maxRows: arg.number({ label: 'Max Rows', min: 1, max: 10000000 }),
+    filePath: input.file({ label: 'CSV File' }),
+    maxRows: input.number({ label: 'Max Rows', min: 1, max: 10000000 }),
   },
   outputSchema() {
     return { data: null }
