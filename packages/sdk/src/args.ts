@@ -209,3 +209,19 @@ export const arg = {
   columnSelect: (sourcePort: string, opts?: ColumnSelectArgOpts): ColumnSelectArgDef =>
     ({ type: 'columnSelect' as const, sourcePort, ...opts }) as ColumnSelectArgDef,
 } as const
+
+/**
+ * `input` is the preferred name for the arg builder. It replaces `arg`
+ * going forward; `arg` is kept as a back-compat alias.
+ *
+ * @example
+ * ```ts
+ * import { input } from '@blockwork/sdk'
+ *
+ * const args = {
+ *   threshold: input.number({ min: 0, default: 0.05 }),
+ *   tissue:    input.enum(['blood', 'tumor', 'normal'] as const),
+ * }
+ * ```
+ */
+export const input = arg

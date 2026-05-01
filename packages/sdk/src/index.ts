@@ -18,7 +18,7 @@ export type {
   FileArgDef,
   ColumnSelectArgDef,
 } from './args.js'
-export { arg } from './args.js'
+export { arg, input } from './args.js'
 
 // --- Context types ---
 export type { FrameRef, EngineAPI, Logger, BlockContext } from './context.js'
