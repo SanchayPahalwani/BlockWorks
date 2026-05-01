@@ -9,13 +9,13 @@ export type InputSchemaMap = Record<string, FrameSchema | null>
 // port.flexible(description?) — accepts any schema
 // port.typed(columns, description?) — requires specific columns
 
-// === arg builders ===
-// arg.string({ label?, required?, default?, placeholder? })
-// arg.number({ label?, required?, default?, min?, max?, step? })
-// arg.boolean({ label?, default? })
-// arg.enum(['a','b','c'] as const, { label?, default? })
-// arg.file({ label?, filters? })
-// arg.columnSelect(sourcePortName, { label? }) — lets user pick a column from an input port
+// === input builders ===
+// input.string({ label?, required?, default?, placeholder? })
+// input.number({ label?, required?, default?, min?, max?, step? })
+// input.boolean({ label?, default? })
+// input.enum(['a','b','c'] as const, { label?, default? })
+// input.file({ label?, filters? })
+// input.columnSelect(sourcePortName, { label? }) — lets user pick a column from an input port
 
 // === block context ===
 export interface FrameRef { frameId: string; columns: ColumnSchema[]; rowCount: number }

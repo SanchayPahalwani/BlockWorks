@@ -4,7 +4,7 @@ export interface TemplateInput {
 }
 
 export function blockIndexTemplate({ name, id }: TemplateInput): string {
-  return `import { defineBlock, arg, port } from '@blockwork/sdk'
+  return `import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError } from '@blockwork/sdk'
 
 /**
@@ -34,9 +34,9 @@ export default defineBlock({
 
   args: {
     // Example args — uncomment and adapt:
-    // threshold: arg.number({ label: 'Threshold', default: 0 }),
-    // column: arg.columnSelect('data', { label: 'Column' }),
-    // operator: arg.enum(['eq', 'gt', 'lt'] as const, { label: 'Operator', default: 'eq' }),
+    // threshold: input.number({ label: 'Threshold', default: 0 }),
+    // column: input.columnSelect('data', { label: 'Column' }),
+    // operator: input.enum(['eq', 'gt', 'lt'] as const, { label: 'Operator', default: 'eq' }),
   },
 
   outputSchema() {

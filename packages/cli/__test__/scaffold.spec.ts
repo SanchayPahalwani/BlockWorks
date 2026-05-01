@@ -29,7 +29,7 @@ describe('scaffoldBlock', () => {
     const indexContent = readFileSync(join(out, 'index.ts'), 'utf-8')
     expect(indexContent).toContain("id: '@acme/fancy'")
     expect(indexContent).toContain("name: 'My Fancy Block'")
-    expect(indexContent).toContain("import { defineBlock, arg, port } from '@blockwork/sdk'")
+    expect(indexContent).toContain("import { defineBlock, input, port } from '@blockwork/sdk'")
   })
 
   it('embeds the id into package.json', () => {
