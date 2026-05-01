@@ -4,6 +4,12 @@ A reactive visual data pipeline builder. Compose CSV transformations through a n
 
 > BlockWorks explores how clean the surface for authoring data-pipeline blocks can be when the type system carries the contract end-to-end — and what happens when you let an LLM author against that same surface. The substrate is bioinformatics-flavored (single-cell expression, sample metadata) because the design questions are sharpest where the data is rich and the users are domain experts, not programmers.
 
+## Demo
+
+> **🎥 Watch the 10-minute demo:** _(link added after recording)_
+
+The demo covers: live canvas execution on a sample-metadata pipeline, the Rust/TypeScript bridge, SDK authoring with `defineBlock()`, AI-generated blocks via Claude, and 100K-row performance.
+
 ## Screens
 
 > _(screenshot / GIF placeholder — add after demo recording)_
@@ -15,7 +21,7 @@ A reactive visual data pipeline builder. Compose CSV transformations through a n
 A new block is ~35 lines of typed TypeScript. Here is the entire Filter block:
 
 ```typescript
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, input, port } from '@blockwork/sdk'
 import type { ValidationError } from '@blockwork/sdk'
 
 export default defineBlock({
@@ -28,9 +34,9 @@ export default defineBlock({
   outputs: { filtered: port.flexible('Filtered rows') },
 
   args: {
-    column:   arg.columnSelect('data', { label: 'Column' }),
-    operator: arg.enum(['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'contains', 'startsWith'] as const, { label: 'Operator', default: 'eq' }),
-    value:    arg.string({ label: 'Value' }),
+    column:   input.columnSelect('data', { label: 'Column' }),
+    operator: input.enum(['eq', 'neq', 'gt', 'lt', 'gte', 'lte', 'contains', 'startsWith'] as const, { label: 'Operator', default: 'eq' }),
+    value:    input.string({ label: 'Value' }),
   },
 
   outputSchema(inputs) {
@@ -57,7 +63,7 @@ export default defineBlock({
 })
 ```
 
-A single `defineBlock()` call. Record-style args and ports. Type inference flows from `arg.enum(['eq','gt'])` all the way to `ctx.args.operator: 'eq' | 'gt'`. Column-select dropdowns populate automatically from upstream schema — the block author never wires column names by hand.
+A single `defineBlock()` call. Record-style args and ports. Type inference flows from `input.enum(['eq','gt'])` all the way to `ctx.args.operator: 'eq' | 'gt'`. Column-select dropdowns populate automatically from upstream schema — the block author never wires column names by hand.
 
 ---
 
@@ -137,6 +143,21 @@ _(Numbers from an Apple M-series machine — regenerate with `pnpm -F @blockwork
 
 ---
 
+## Prior Art
+
+The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@platforma-sdk/model`](https://github.com/milaboratory/blockworks-sdk) (and the surrounding `@platforma-sdk/*` packages) is the closest production-grade reference in this space — a chainable staged builder, separate model/UI/workflow packages, axis-aware `PFrame` data primitives with lineage, and Tengo as a sandboxable workflow DSL. BlockWorks makes different trade-offs, deliberately:
+
+| Platforma | BlockWorks | Where the @platforma-sdk choice is stronger |
+|---|---|---|
+| `BlockModelV3.create().args().output().sections().done()` chainable staged builder | Single-object `defineBlock({ … })` | Chainable form for stepwise generic inference and richer per-stage type narrowing |
+| Block packaged as Model / Workflow / UI / software / test sibling packages | Single-file blocks | The triad — better isolation, parallel ownership of model and UI, separate test scope |
+| `PFrame` / `PColumn` / `PSpec` data primitives with lineage tracking | Simplified `Frame` type | `PFrame` for axis-aware tabular results; lineage gives reproducibility for free |
+| Tengo DSL for backend workflows | Pure TypeScript `run()` | Either, depending on sandboxing requirements; Tengo is the right call for community-authored workflows |
+| S3-backed `block-tools` registry | In-process registry | A versioned, signed registry following the `block-tools` shape |
+| `Pl*`-prefixed UI components (`PlBlockPage`, `PlDataTableV2`, …) | Raw Vue components | Adopt the prefixed component library for visual consistency with the rest of the platform |
+
+---
+
 ## What I'd Build Next
 
 - **Block marketplace** — versioned manifests, dependency resolution between blocks whose output schemas feed each other. Extends the manifest format, adds a registry server, keeps the runtime unchanged.
@@ -175,7 +196,10 @@ pnpm test:types         # SDK type-level checks
 pnpm -F @blockwork/data-engine bench   # 100K-row performance benchmark
 ```
 
-First time running? Open `fixtures/demo.blockwork` from the top bar (Cmd+O / Ctrl+O) — it loads the 200-row startup dataset and runs the full pipeline.
+First time running? Open one of the included workflows from the top bar (Cmd+O / Ctrl+O):
+- `fixtures/demo.blockwork` — 200-row startup-funding dataset (4-node pipeline)
+- `fixtures/bio-demo.blockwork` — 10K-row sample-metadata dataset (4-node pipeline)
+- Swap the file-loader path to `./rnaseq-100k.csv` to see the same pipeline run on 100K rows.
 
 ---
 
@@ -195,10 +219,14 @@ BlockWorks/
 │   ├── sort/
 │   └── statistics/
 ├── fixtures/
-│   ├── startups.csv    # 200-row demo dataset
-│   └── demo.blockwork  # pre-built workflow
+│   ├── startups.csv         # 200-row startup-funding dataset
+│   ├── demo.blockwork       # startup-analysis pipeline
+│   ├── rnaseq-10k.csv       # 10K-row sample-metadata dataset
+│   ├── rnaseq-100k.csv      # 100K-row sample-metadata dataset
+│   └── bio-demo.blockwork   # sample-metadata pipeline
 ├── scripts/
-│   └── generate-startups.ts   # regenerate the demo dataset
+│   ├── generate-startups.ts   # regenerate the startup dataset
+│   └── generate-rnaseq.ts     # regenerate the bio dataset
 ├── docs/
 │   └── design.md         # design spec — SDK, runtime, Polars, AI generator
 └── README.md
