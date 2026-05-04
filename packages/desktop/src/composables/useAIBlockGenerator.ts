@@ -45,11 +45,14 @@ export function useAIBlockGenerator() {
   async function addToCanvas(manifests: ReturnType<typeof useBlockManifests>) {
     if (!result.value) return
     try {
-      await window.blockwork.registry.registerDynamic(result.value.manifest, result.value.code)
+      // Deep-clone to strip Vue reactive proxies — contextBridge structured-clone
+      // can't serialize them, and the manifest is plain JSON anyway.
+      const rawManifest = JSON.parse(JSON.stringify(result.value.manifest)) as BlockManifest
+      await window.blockwork.registry.registerDynamic(rawManifest, result.value.code)
       await manifests.refresh()
       const workflow = useWorkflowStore()
       const count = workflow.nodes.length
-      workflow.addNode(result.value.manifest.id, { x: 100 + count * 30, y: 100 + count * 30 })
+      workflow.addNode(rawManifest.id, { x: 100 + count * 30, y: 100 + count * 30 })
       clear()
     } catch (err: unknown) {
       error.value = (err as Error)?.message || String(err)

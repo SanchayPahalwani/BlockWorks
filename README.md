@@ -151,8 +151,8 @@ The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@pl
 |---|---|---|
 | `BlockModelV3.create().args().output().sections().done()` chainable staged builder | Single-object `defineBlock({ … })` | Chainable form for stepwise generic inference and richer per-stage type narrowing |
 | Block packaged as Model / Workflow / UI / software / test sibling packages | Single-file blocks | The triad — better isolation, parallel ownership of model and UI, separate test scope |
-| `PFrame` / `PColumn` / `PSpec` data primitives with lineage tracking | Simplified `Frame` type | `PFrame` for axis-aware tabular results; lineage gives reproducibility for free |
-| Tengo DSL for backend workflows | Pure TypeScript `run()` | Either, depending on sandboxing requirements; Tengo is the right call for community-authored workflows |
+| `PFrame` / `PColumn` / `PSpec` data primitives with lineage tracking | Simplified `Frame` type | `PFrame` for axis-aware tabular results; lineage gives reproducibility for free. Underneath, lean on **DataFusion** for lazy columnar plans and **Parquet** as the on-disk frame format — the hand-rolled Rust ops here are placeholders for that |
+| Tengo DSL for backend workflows | Pure TypeScript `run()` | Either, depending on sandboxing requirements; Tengo is the right call for community-authored workflows. Its sandbox + capability surface is exactly what `new Function`-based AI-block execution would graduate to — first integration point I'd push for |
 | S3-backed `block-tools` registry | In-process registry | A versioned, signed registry following the `block-tools` shape |
 | `Pl*`-prefixed UI components (`PlBlockPage`, `PlDataTableV2`, …) | Raw Vue components | Adopt the prefixed component library for visual consistency with the rest of the platform |
 
@@ -160,6 +160,7 @@ The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@pl
 
 ## What I'd Build Next
 
+- **Lazy columnar engine via Polars or DataFusion** — the current Rust ops are hand-rolled for portfolio scope. Production would compose Polars (or DataFusion) lazy frames so blocks express _plans_ that the engine optimizes (predicate pushdown, projection pruning, parallel execution), rather than imperative napi-rs calls. **Parquet** for on-disk frame persistence; the IPC boundary already passes IDs, so the renderer-side API doesn't change.
 - **Block marketplace** — versioned manifests, dependency resolution between blocks whose output schemas feed each other. Extends the manifest format, adds a registry server, keeps the runtime unchanged.
 - **Schema evolution** — when upstream output changes, downstream blocks need migration paths. Automatic compatibility checks with clear error messages rather than silent breakage.
 - **Capability system** — `ctx.http`, `ctx.fs`, `ctx.llm` as registered capabilities rather than methods on `EngineAPI`. The `BlockContext` already reads this way; the change is moving from a fixed `engine` field to a `capabilities` map.
@@ -185,6 +186,8 @@ The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@pl
 
 ## Running Locally
 
+Requires **Node ≥22** and **pnpm 10**. Rust toolchain is needed for the data engine (`rustup` default toolchain is fine).
+
 ```bash
 git clone <repo>
 cd BlockWorks
@@ -199,6 +202,7 @@ pnpm -F @blockwork/data-engine bench   # 100K-row performance benchmark
 First time running? Open one of the included workflows from the top bar (Cmd+O / Ctrl+O):
 - `fixtures/demo.blockwork` — 200-row startup-funding dataset (4-node pipeline)
 - `fixtures/bio-demo.blockwork` — 10K-row sample-metadata dataset (4-node pipeline)
+- `fixtures/generated-block-demo.blockwork` — bio pipeline + two AI-generated blocks (`qc-pass-rate-by-tissue`, `failing-qc-count`) running alongside hand-authored ones
 - Swap the file-loader path to `./rnaseq-100k.csv` to see the same pipeline run on 100K rows.
 
 ---

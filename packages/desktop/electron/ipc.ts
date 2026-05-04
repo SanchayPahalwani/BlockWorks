@@ -14,7 +14,7 @@ import type {
   Workflow,
   BlockDefinition,
 } from '@blockwork/sdk'
-import { defineBlock, arg, port } from '@blockwork/sdk'
+import { defineBlock, arg, input, port } from '@blockwork/sdk'
 import fileLoader from '@blockwork/file-loader'
 import filterTransform from '@blockwork/filter-transform'
 import sortBlock from '@blockwork/sort'
@@ -214,9 +214,10 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
       const definition = new Function(
         'defineBlock',
         'arg',
+        'input',
         'port',
         wrappedCode,
-      )(defineBlock, arg, port) as BlockDefinition | null
+      )(defineBlock, arg, input, port) as BlockDefinition | null
       if (!definition)
         throw new Error('Generated code did not produce a valid block definition')
       registry.register(definition)
@@ -240,12 +241,12 @@ ${SDK_TYPES_STRING}
 </sdk-types>
 
 RULES:
-- Use defineBlock() with arg/port builders
+- Use defineBlock() with input/port builders
 - Use ctx.engine methods for all data operations (filter, aggregate, sort, loadCsv)
 - Call ctx.setOutput() with the result frameId
 - Assign the result of defineBlock() to a variable called "block": const block = defineBlock({...})
 - Only use EngineAPI methods — no raw data manipulation
-- Do NOT use import/export/require — defineBlock, arg, and port are provided as globals
+- Do NOT use import/export/require — defineBlock, input, and port are provided as globals
 
 Respond with JSON only (no markdown, no backticks):
 { "manifest": {...}, "code": "..." }`

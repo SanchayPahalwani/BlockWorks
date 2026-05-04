@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "workflow": {
+    "id": "demo-bio-sample-analysis",
+    "name": "Bio Sample Analysis",
+    "nodes": [
+      {
+        "instanceId": "n1",
+        "blockId": "@blockwork/file-loader",
+        "args": {
+          "filePath": "/Users/sanchay/work/MiLaboratories/BlockWorks/fixtures/rnaseq-100k.csv",
+          "maxRows": 100000
+        },
+        "position": {
+          "x": 100,
+          "y": 200
+        }
+      },
+      {
+        "instanceId": "n2",
+        "blockId": "@blockwork/filter-transform",
+        "args": {
+          "column": "pass_qc",
+          "operator": "eq",
+          "value": "true"
+        },
+        "position": {
+          "x": 400,
+          "y": 200
+        }
+      },
+      {
+        "instanceId": "n3",
+        "blockId": "@blockwork/statistics",
+        "args": {
+          "groupBy": "tissue",
+          "column": "age",
+          "function": "Mean"
+        },
+        "position": {
+          "x": 700,
+          "y": 200
+        }
+      },
+      {
+        "instanceId": "n4",
+        "blockId": "@blockwork/sort",
+        "args": {
+          "column": "mean_age",
+          "ascending": false
+        },
+        "position": {
+          "x": 1000,
+          "y": 200
+        }
+      },
+      {
+        "instanceId": "83PdeQoWEmetvGhxd18gK",
+        "blockId": "qc-pass-rate-by-tissue",
+        "args": {
+          "tissueColumn": "tissue",
+          "qcColumn": "pass_qc",
+          "passValue": "true"
+        },
+        "position": {
+          "x": 639.577385409057,
+          "y": 473.3167815074706
+        }
+      },
+      {
+        "instanceId": "t50pB9o04pifB4zjo_wI_",
+        "blockId": "failing-qc-count",
+        "args": {
+          "tissueColumn": "tissue",
+          "qcColumn": "pass_qc",
+          "failValue": "false"
+        },
+        "position": {
+          "x": 385.9036252647963,
+          "y": 582.2768734547815
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c1",
+        "from": {
+          "nodeId": "n1",
+          "port": "data"
+        },
+        "to": {
+          "nodeId": "n2",
+          "port": "data"
+        }
+      },
+      {
+        "id": "c2",
+        "from": {
+          "nodeId": "n2",
+          "port": "filtered"
+        },
+        "to": {
+          "nodeId": "n3",
+          "port": "data"
+        }
+      },
+      {
+        "id": "c3",
+        "from": {
+          "nodeId": "n3",
+          "port": "stats"
+        },
+        "to": {
+          "nodeId": "n4",
+          "port": "data"
+        }
+      },
+      {
+        "id": "uK6zc2ZWM_1JLxn6In8Jf",
+        "from": {
+          "nodeId": "n1",
+          "port": "data"
+        },
+        "to": {
+          "nodeId": "t50pB9o04pifB4zjo_wI_",
+          "port": "data"
+        }
+      }
+    ]
+  }
+}

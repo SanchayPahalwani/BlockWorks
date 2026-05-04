@@ -11,6 +11,9 @@
     "gen:rnaseq": "tsx scripts/generate-rnaseq.ts",
     "lint": "turbo lint"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@types/node": "^25.6.0",
     "eslint": "^9",

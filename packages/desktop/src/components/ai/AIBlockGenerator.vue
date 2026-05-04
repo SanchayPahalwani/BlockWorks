@@ -31,7 +31,7 @@ async function onGenerate() {
 
 async function onAdd() {
   await addToCanvas(manifests)
-  close()
+  if (!error.value) close()
 }
 
 function onApiKeyInput(e: Event) {
