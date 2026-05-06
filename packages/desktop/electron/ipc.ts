@@ -20,6 +20,9 @@ import fileLoader from '@blockwork/file-loader'
 import filterTransform from '@blockwork/filter-transform'
 import sortBlock from '@blockwork/sort'
 import statistics from '@blockwork/statistics'
+import polarsParquetLoad from '@blockwork/polars-parquet-load'
+import polarsFilter from '@blockwork/polars-filter'
+import polarsAggregate from '@blockwork/polars-aggregate'
 
 /**
  * Walk a loaded workflow and resolve relative `filePath` args against the
@@ -47,6 +50,9 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
   registry.register(filterTransform)
   registry.register(sortBlock)
   registry.register(statistics)
+  registry.register(polarsParquetLoad)
+  registry.register(polarsFilter)
+  registry.register(polarsAggregate)
   const store = createFrameStore()
 
   let currentWorkflow: Workflow | null = null

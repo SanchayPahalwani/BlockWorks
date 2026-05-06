@@ -46,6 +46,54 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
+  blocks/polars-aggregate:
+    dependencies:
+      '@blockwork/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      nodejs-polars:
+        specifier: '*'
+        version: 0.24.1
+    devDependencies:
+      vitest:
+        specifier: ^3
+        version: 3.2.4(@types/node@25.6.0)(tsx@4.21.0)
+
+  blocks/polars-filter:
+    dependencies:
+      '@blockwork/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      nodejs-polars:
+        specifier: '*'
+        version: 0.24.1
+    devDependencies:
+      vitest:
+        specifier: ^3
+        version: 3.2.4(@types/node@25.6.0)(tsx@4.21.0)
+
+  blocks/polars-parquet-load:
+    dependencies:
+      '@blockwork/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
+      '@blockwork/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      nodejs-polars:
+        specifier: '*'
+        version: 0.24.1
+    devDependencies:
+      vitest:
+        specifier: ^3
+        version: 3.2.4(@types/node@25.6.0)(tsx@4.21.0)
+
   blocks/sort:
     dependencies:
       '@blockwork/sdk':
@@ -90,6 +138,15 @@ importers:
       '@blockwork/filter-transform':
         specifier: workspace:*
         version: link:../../blocks/filter-transform
+      '@blockwork/polars-aggregate':
+        specifier: workspace:*
+        version: link:../../blocks/polars-aggregate
+      '@blockwork/polars-filter':
+        specifier: workspace:*
+        version: link:../../blocks/polars-filter
+      '@blockwork/polars-parquet-load':
+        specifier: workspace:*
+        version: link:../../blocks/polars-parquet-load
       '@blockwork/runtime':
         specifier: workspace:*
         version: link:../runtime
