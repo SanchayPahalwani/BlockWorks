@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-05-06T11:18:13.467Z",
+  "results": [
+    {
+      "query": "Q1: highly-variable genes (lung)",
+      "rows": 100000,
+      "runs": 3,
+      "ms": [
+        20,
+        30,
+        2
+      ],
+      "peakRssMb": 126,
+      "resultRows": 100
+    },
+    {
+      "query": "Q2: differential expression (disease vs control)",
+      "rows": 100000,
+      "runs": 3,
+      "ms": [
+        32,
+        11,
+        11
+      ],
+      "peakRssMb": 170,
+      "resultRows": 1000
+    },
+    {
+      "query": "Q3: top-5 genes per cell",
+      "rows": 100000,
+      "runs": 3,
+      "ms": [
+        8,
+        4,
+        3
+      ],
+      "peakRssMb": 177,
+      "resultRows": 500
+    }
+  ]
+}

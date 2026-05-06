@@ -1,0 +1,21 @@
+{
+  "name": "@blockwork/polars-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/run.js",
+  "scripts": {
+    "build": "tsc",
+    "bench": "tsx src/run.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "nodejs-polars": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^25",
+    "tsx": "^4",
+    "typescript": "^5.7",
+    "vitest": "^3"
+  }
+}
