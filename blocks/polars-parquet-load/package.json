@@ -1,0 +1,18 @@
+{
+  "name": "@blockwork/polars-parquet-load",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@blockwork/sdk": "workspace:*",
+    "@blockwork/runtime": "workspace:*",
+    "nodejs-polars": "*"
+  },
+  "devDependencies": {
+    "vitest": "^3"
+  }
+}
