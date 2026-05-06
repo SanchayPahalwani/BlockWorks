@@ -234,15 +234,6 @@ importers:
       '@blockwork/filter-transform':
         specifier: workspace:*
         version: link:../../blocks/filter-transform
-      '@blockwork/polars-aggregate':
-        specifier: workspace:*
-        version: link:../../blocks/polars-aggregate
-      '@blockwork/polars-filter':
-        specifier: workspace:*
-        version: link:../../blocks/polars-filter
-      '@blockwork/polars-parquet-load':
-        specifier: workspace:*
-        version: link:../../blocks/polars-parquet-load
       '@blockwork/sort':
         specifier: workspace:*
         version: link:../../blocks/sort

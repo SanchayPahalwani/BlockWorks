@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "test": "turbo test",
+    "test": "pnpm -r test",
     "test:types": "pnpm -F @blockwork/sdk test:types",
     "bench": "pnpm -F @blockwork/data-engine bench",
     "dev:desktop": "pnpm -F @blockwork/desktop dev",

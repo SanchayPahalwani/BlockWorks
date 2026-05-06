@@ -11,9 +11,11 @@ import {
   wrapWithPolarsDispatch,
   polarsStore,
 } from '../src/index.js'
-import polarsLoad from '@blockwork/polars-parquet-load'
-import polarsFilter from '@blockwork/polars-filter'
-import polarsAggregate from '@blockwork/polars-aggregate'
+// Relative imports avoid a turbo build-graph cycle (runtime ↔ polars-* via
+// devDeps); the integration test loads each block's source directly.
+import polarsLoad from '../../../blocks/polars-parquet-load/index.js'
+import polarsFilter from '../../../blocks/polars-filter/index.js'
+import polarsAggregate from '../../../blocks/polars-aggregate/index.js'
 
 const PARQUET = join(__dirname, '..', '..', '..', 'fixtures', 'cell-expression-100k.parquet')
 

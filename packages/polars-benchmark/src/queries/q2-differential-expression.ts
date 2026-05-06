@@ -5,7 +5,7 @@ import pl from 'nodejs-polars'
  * (gene, treatment_mean, control_mean) with a log2 ratio. Tests pivot + arithmetic.
  */
 export async function q2DifferentialExpression(
-  lf: pl.LazyFrame,
+  lf: pl.LazyDataFrame,
   treatment: string,
   control: string,
 ): Promise<pl.DataFrame> {

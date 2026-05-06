@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-05-06T11:18:13.467Z",
+  "generatedAt": "2026-05-06T18:07:13.101Z",
   "results": [
     {
       "query": "Q1: highly-variable genes (lung)",
       "rows": 100000,
       "runs": 3,
       "ms": [
-        20,
-        30,
+        5,
+        4,
         2
       ],
       "peakRssMb": 126,
@@ -18,9 +18,9 @@
       "rows": 100000,
       "runs": 3,
       "ms": [
-        32,
         11,
-        11
+        9,
+        12
       ],
       "peakRssMb": 170,
       "resultRows": 1000
@@ -30,11 +30,11 @@
       "rows": 100000,
       "runs": 3,
       "ms": [
-        8,
         4,
-        3
+        4,
+        4
       ],
-      "peakRssMb": 177,
+      "peakRssMb": 174,
       "resultRows": 500
     }
   ]
