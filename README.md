@@ -143,6 +143,32 @@ _(Numbers from an Apple M-series machine — regenerate with `pnpm -F @blockwork
 
 ---
 
+## Polars at 50M rows
+
+The custom Rust engine handles the visual-pipeline use case to ~100K rows. For analytical queries at scale, BlockWorks ships three Polars-backed blocks (`polars-parquet-load`, `polars-filter`, `polars-aggregate`) and a standalone benchmark in [`packages/polars-benchmark`](packages/polars-benchmark) that runs three story-driven queries you'd see in single-cell analysis.
+
+Dataset: 50M rows × 6 columns of synthetic single-cell long-format expression (`cell_id`, `gene`, `count`, `sample`, `tissue`, `condition`). ~50K cells × 1K marker genes × 500 samples. Generate locally with `pnpm gen:cells -- --rows 50000000 --seed 42` (deterministic; the 732 MB Parquet is gitignored).
+
+| Query | min | median | p95 | peak RSS | result rows |
+|---|---:|---:|---:|---:|---:|
+| Q1: highly-variable genes (lung) | 64 ms | 70 ms | 192 ms | 1.2 GB | 100 |
+| Q2: differential expression (disease vs healthy) | 229 ms | 240 ms | 336 ms | 4.0 GB | 1,000 |
+| Q3: top-5 genes per cell | 1340 ms | 1456 ms | 1980 ms | 4.4 GB | 250,000 |
+
+_(Apple M-series, 16 GB RAM. 5 runs each, cold cache on run 1, warm on 2–5. Reproduce: `pnpm bench:polars -- --rows 50000000 --runs 5`.)_
+
+Q3 (top-N per cell) is the hardest — a window-style ordinal rank across ~50K cell partitions, not Polars's most-optimized path. The numbers reflect that honestly; in production this would be precomputed against a per-cell summary table rather than ranked on the fly.
+
+### How the SDK absorbed Polars
+
+Each Polars block imports `nodejs-polars` directly inside its `run()`. A sidecar `PolarsStore` in the runtime holds Polars LazyFrames keyed by `polars:<uuid>` IDs. The existing `EngineAdapter` is wrapped to dispatch `polars:*` IDs to the sidecar for `schema()` and `dropFrame()`; everything else routes to the Rust engine unchanged. The terminal block (`polars-aggregate`) calls `lf.collect()`, writes a temp CSV, and hands off to `engine.loadCsv()` — so the existing sort and output-table blocks consume Polars output without modification.
+
+The SDK contract didn't change. The runtime gained ~80 lines (the sidecar + the dispatch wrapper). That's the SDK signal: a new engine slotted in via a prefix convention, not a port-type explosion.
+
+The canvas demo: open [`fixtures/polars-demo.blockwork`](fixtures/polars-demo.blockwork) in `pnpm dev:desktop` — a four-node pipeline (Polars Parquet Load → Polars Filter → Polars Aggregate → Sort) running on the 100K fixture by default; swap to `cell-expression-50m.parquet` to see it on the full dataset.
+
+---
+
 ## Prior Art
 
 The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@platforma-sdk/model`](https://github.com/milaboratory/blockworks-sdk) (and the surrounding `@platforma-sdk/*` packages) is the closest production-grade reference in this space — a chainable staged builder, separate model/UI/workflow packages, axis-aware `PFrame` data primitives with lineage, and Tengo as a sandboxable workflow DSL. BlockWorks makes different trade-offs, deliberately:
@@ -160,7 +186,7 @@ The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@pl
 
 ## What I'd Build Next
 
-- **Lazy columnar engine via Polars or DataFusion** — the current Rust ops are hand-rolled for portfolio scope. Production would compose Polars (or DataFusion) lazy frames so blocks express _plans_ that the engine optimizes (predicate pushdown, projection pruning, parallel execution), rather than imperative napi-rs calls. **Parquet** for on-disk frame persistence; the IPC boundary already passes IDs, so the renderer-side API doesn't change.
+- **Lazy columnar engine via Polars (shipped) and DataFusion (next)** — three Polars-backed blocks ship alongside the custom Rust engine; numbers and methodology in [Polars at 50M rows](#polars-at-50m-rows). DataFusion is the next engine to slot in via the same sidecar-store + prefix-dispatch pattern. Parquet is the on-disk frame format.
 - **Block marketplace** — versioned manifests, dependency resolution between blocks whose output schemas feed each other. Extends the manifest format, adds a registry server, keeps the runtime unchanged.
 - **Schema evolution** — when upstream output changes, downstream blocks need migration paths. Automatic compatibility checks with clear error messages rather than silent breakage.
 - **Capability system** — `ctx.http`, `ctx.fs`, `ctx.llm` as registered capabilities rather than methods on `EngineAPI`. The `BlockContext` already reads this way; the change is moving from a fixed `engine` field to a `capabilities` map.
@@ -176,11 +202,18 @@ The SDK design space for scientific workflows isn't empty. [Platforma.bio's `@pl
 | Layer | Technology | Why |
 |---|---|---|
 | Data engine | Rust + napi-rs | Cache-friendly columnar ops, zero-copy frame selection, foundation for parallel joins |
+| Analytical engine | Polars (via `nodejs-polars`) | 50M-row lazy plans, predicate pushdown, projection pruning — slotted in next to the Rust engine via a sidecar store + `polars:*` prefix dispatch |
 | SDK | TypeScript | LLM-friendly types, compile-time correctness, builder-function API |
 | Runtime | TypeScript | DAG scheduling, decoupled from rendering, testable via MockEngine |
 | Desktop | Electron + Vue 3 | Native file access, typed IPC bridge, Composition API + Pinia composition stores |
 | Canvas | Vue Flow | Production node graph with handles, custom nodes, connection management |
 | Build | pnpm + Turborepo + electron-vite | Workspace dependency graph, parallel builds, Electron-specific bundling |
+
+---
+
+## Design
+
+The pre-implementation design pass is preserved in [docs/design.md](docs/design.md) — type-system mechanics, the IPC contract, the Polars sidecar pattern, and the AI-generator prompt design, with annotations on how each held up against the actual build.
 
 ---
 
@@ -196,13 +229,16 @@ pnpm build              # Rust engine + all TypeScript packages
 pnpm dev:desktop        # Electron in dev mode
 pnpm test               # all test suites (rust + ts)
 pnpm test:types         # SDK type-level checks
-pnpm -F @blockwork/data-engine bench   # 100K-row performance benchmark
+pnpm -F @blockwork/data-engine bench           # 100K-row Rust-engine benchmark
+pnpm gen:cells -- --rows 50000000 --seed 42     # generate the 50M Polars fixture (one-time, ~40 s, 732 MB)
+pnpm bench:polars -- --rows 50000000 --runs 5   # 50M-row Polars benchmark (Q1/Q2/Q3, ~25 s total)
 ```
 
 First time running? Open one of the included workflows from the top bar (Cmd+O / Ctrl+O):
 - `fixtures/demo.blockwork` — 200-row startup-funding dataset (4-node pipeline)
 - `fixtures/bio-demo.blockwork` — 10K-row sample-metadata dataset (4-node pipeline)
 - `fixtures/generated-block-demo.blockwork` — bio pipeline + two AI-generated blocks (`qc-pass-rate-by-tissue`, `failing-qc-count`) running alongside hand-authored ones
+- `fixtures/polars-demo.blockwork` — Polars-backed pipeline (Parquet Load → Filter → Aggregate → Sort) on 100K cell-expression rows
 - Swap the file-loader path to `./rnaseq-100k.csv` to see the same pipeline run on 100K rows.
 
 ---
@@ -212,25 +248,33 @@ First time running? Open one of the included workflows from the top bar (Cmd+O /
 ```
 BlockWorks/
 ├── packages/
-│   ├── data-engine/    # Rust columnar engine (napi-rs)
-│   ├── sdk/            # defineBlock + types + BlockworkIPC contract
-│   ├── runtime/        # Registry, Scheduler, Executor, FrameStore, SchemaGraph
-│   ├── cli/            # `blockwork create <name>` scaffolder
-│   └── desktop/        # Electron main + preload + Vue 3 renderer
+│   ├── data-engine/        # Rust columnar engine (napi-rs)
+│   ├── sdk/                # defineBlock + types + BlockworkIPC contract
+│   ├── runtime/            # Registry, Scheduler, Executor, FrameStore, SchemaGraph, PolarsStore + dispatch
+│   ├── cli/                # `blockwork create <name>` scaffolder
+│   ├── polars-benchmark/   # standalone Polars CLI bench (3 queries × 50M rows)
+│   └── desktop/            # Electron main + preload + Vue 3 renderer
 ├── blocks/
 │   ├── file-loader/
 │   ├── filter-transform/
 │   ├── sort/
-│   └── statistics/
+│   ├── statistics/
+│   ├── polars-parquet-load/
+│   ├── polars-filter/
+│   └── polars-aggregate/
 ├── fixtures/
-│   ├── startups.csv         # 200-row startup-funding dataset
-│   ├── demo.blockwork       # startup-analysis pipeline
-│   ├── rnaseq-10k.csv       # 10K-row sample-metadata dataset
-│   ├── rnaseq-100k.csv      # 100K-row sample-metadata dataset
-│   └── bio-demo.blockwork   # sample-metadata pipeline
+│   ├── startups.csv                    # 200-row startup-funding dataset
+│   ├── demo.blockwork                  # startup-analysis pipeline
+│   ├── rnaseq-10k.csv                  # 10K-row sample-metadata dataset
+│   ├── rnaseq-100k.csv                 # 100K-row sample-metadata dataset
+│   ├── bio-demo.blockwork              # sample-metadata pipeline
+│   ├── cell-expression-100k.parquet    # 100K-row single-cell long-format (committed)
+│   └── polars-demo.blockwork           # Polars pipeline (load → filter → aggregate → sort)
 ├── scripts/
-│   ├── generate-startups.ts   # regenerate the startup dataset
-│   └── generate-rnaseq.ts     # regenerate the bio dataset
+│   ├── generate-startups.ts           # regenerate the startup dataset
+│   ├── generate-rnaseq.ts             # regenerate the bio dataset
+│   ├── generate-cell-expression.ts    # regenerate the single-cell Parquet (any size)
+│   └── polars-smoketest.ts            # nodejs-polars binary smoke check
 ├── docs/
 │   └── design.md         # design spec — SDK, runtime, Polars, AI generator
 └── README.md
