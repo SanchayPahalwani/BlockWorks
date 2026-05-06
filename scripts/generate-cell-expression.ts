@@ -54,7 +54,7 @@ function generate(rows: number, seed: number): pl.DataFrame {
 
   for (let i = 0; i < rows; i++) {
     const cellIdx = Math.floor(rand() * numCells)
-    const sampleIdx = Math.floor(cellIdx / 100) % numSamples
+    const sampleIdx = cellIdx % numSamples
     const sid = `S${String(sampleIdx + 1).padStart(5, '0')}`
     cell_id[i] = `C${String(cellIdx + 1).padStart(7, '0')}`
     gene[i] = GENES[Math.floor(rand() * GENES.length)]
