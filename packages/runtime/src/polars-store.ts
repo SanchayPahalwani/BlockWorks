@@ -23,8 +23,24 @@ function polarsDtypeToColumnDtype(dt: string): ColumnSchema['dtype'] {
   return 'String'
 }
 
+/**
+ * Backing Map lives on `globalThis` so that the src and dist copies of this
+ * module — both loaded in the same Node process during workspace tests —
+ * share state. Without this, a polars block compiled into `@blockwork/runtime`
+ * dist would write to a different Map than the test's src-side wrapper reads.
+ */
+const GLOBAL_KEY = '__BLOCKWORK_POLARS_STORE_MAP__'
+type GlobalWithStore = typeof globalThis & {
+  [GLOBAL_KEY]?: Map<string, pl.LazyDataFrame>
+}
+function sharedMap(): Map<string, pl.LazyDataFrame> {
+  const g = globalThis as GlobalWithStore
+  if (!g[GLOBAL_KEY]) g[GLOBAL_KEY] = new Map()
+  return g[GLOBAL_KEY]
+}
+
 function makeStore(): PolarsStore {
-  const map = new Map<string, pl.LazyDataFrame>()
+  const map = sharedMap()
 
   return {
     set(lf) {

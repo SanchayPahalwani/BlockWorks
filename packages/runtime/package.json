@@ -18,6 +18,9 @@
     "@blockwork/filter-transform": "workspace:*",
     "@blockwork/sort": "workspace:*",
     "@blockwork/statistics": "workspace:*",
+    "@blockwork/polars-parquet-load": "workspace:*",
+    "@blockwork/polars-filter": "workspace:*",
+    "@blockwork/polars-aggregate": "workspace:*",
     "@types/node": "^25",
     "typescript": "^5.7",
     "vitest": "^3"
