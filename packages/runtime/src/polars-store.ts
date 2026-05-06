@@ -9,8 +9,8 @@ export function isPolarsId(id: string): boolean {
 }
 
 interface PolarsStore {
-  set(lf: pl.LazyFrame): string
-  get(id: string): pl.LazyFrame | null
+  set(lf: pl.LazyDataFrame): string
+  get(id: string): pl.LazyDataFrame | null
   schema(id: string): FrameSchema
   drop(id: string): void
   clear(): void
@@ -24,7 +24,7 @@ function polarsDtypeToColumnDtype(dt: string): ColumnSchema['dtype'] {
 }
 
 function makeStore(): PolarsStore {
-  const map = new Map<string, pl.LazyFrame>()
+  const map = new Map<string, pl.LazyDataFrame>()
 
   return {
     set(lf) {
@@ -39,9 +39,9 @@ function makeStore(): PolarsStore {
       const lf = map.get(id)
       if (!lf) throw new Error(`PolarsStore: no frame with id ${id}`)
       const probe = lf.fetchSync(0)
-      const names = probe.columns
-      const dtypes = probe.dtypes.map((d) => String(d))
-      const columns: ColumnSchema[] = names.map((name, i) => ({
+      const names: string[] = probe.columns
+      const dtypes: string[] = probe.dtypes.map((d: unknown) => String(d))
+      const columns: ColumnSchema[] = names.map((name: string, i: number) => ({
         name,
         dtype: polarsDtypeToColumnDtype(dtypes[i]),
       }))

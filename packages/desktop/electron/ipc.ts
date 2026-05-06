@@ -8,6 +8,7 @@ import {
   createScheduler,
   createExecutor,
   createSchemaGraph,
+  wrapWithPolarsDispatch,
 } from '@blockwork/runtime'
 import type {
   EngineAPI,
@@ -50,8 +51,9 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
 
   let currentWorkflow: Workflow | null = null
 
-  // Build async EngineAPI wrapper around the sync native Engine
-  const engineAPI: EngineAPI = {
+  // Build async EngineAPI wrapper around the sync native Engine, then route
+  // polars:* frame IDs to the sidecar PolarsStore for schema()/dropFrame().
+  const rawEngineAPI: EngineAPI = {
     async loadCsv(path, maxRows) {
       return engine.loadCsv(path, maxRows ?? undefined)
     },
@@ -83,6 +85,7 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
       return engine.dropFrame(fid)
     },
   }
+  const engineAPI: EngineAPI = wrapWithPolarsDispatch(rawEngineAPI)
 
   // --- Engine handlers ---
   ipcMain.handle('engine:loadCsv', (_, path: string, maxRows?: number) =>
