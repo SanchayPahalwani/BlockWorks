@@ -12,6 +12,9 @@ target/
 # Benchmark fixture — regenerated at test time
 packages/data-engine/__test__/fixtures/sales_large.csv
 
+# Polars 50M-row Parquet fixture (~150–300 MB; regenerable via `pnpm gen:cells`)
+fixtures/cell-expression-*m.parquet
+
 # Internal workflow — never ship
 .claude/
 .docs/

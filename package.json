@@ -9,6 +9,7 @@
     "dev:desktop": "pnpm -F @blockwork/desktop dev",
     "gen:startups": "tsx scripts/generate-startups.ts",
     "gen:rnaseq": "tsx scripts/generate-rnaseq.ts",
+    "gen:cells": "tsx scripts/generate-cell-expression.ts",
     "lint": "turbo lint"
   },
   "engines": {
