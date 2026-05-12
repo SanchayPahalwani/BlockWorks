@@ -1,5 +1,8 @@
 # BlockWorks
 
+<!-- Once the repo is pushed, replace OWNER/REPO with the actual GitHub path. -->
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+
 A reactive visual data pipeline builder. Compose CSV transformations through a node-based canvas. Data lives in a Rust columnar engine; blocks are authored as 25 lines of typed TypeScript; the AI Block Generator produces new blocks from natural-language descriptions — with the SDK types serving as the entire LLM context.
 
 > BlockWorks explores how clean the surface for authoring data-pipeline blocks can be when the type system carries the contract end-to-end — and what happens when you let an LLM author against that same surface. The substrate is bioinformatics-flavored (single-cell expression, sample metadata) because the design questions are sharpest where the data is rich and the users are domain experts, not programmers.
@@ -75,6 +78,12 @@ Three pre-baked demo blocks ship with the app for API-key-less exploration:
 - **High Value Filter** — column-select + numeric threshold
 - **Region Summary** — group-by with Count + Sum + Mean
 - **Multi-Column Statistics** — descriptive stats across a numeric column
+
+### Security note (demo-only)
+
+AI-generated block code is currently executed in the Electron main process via `new Function(defineBlock, arg, input, port, ...)(...)`. That is deliberate for demo legibility — the SDK surface is the entire trust boundary — and deliberately not production-safe. Anything Claude (or anyone editing the prompt) returns runs with main-process privileges.
+
+The production migration path is named in [What I'd Build Next](#what-id-build-next) under **Execution sandboxing**: a Node `vm` context or Web Worker with a capability allow-list (`ctx.engine`, `ctx.log`, no `fs` / `net` / `process`). Tengo — Platforma.bio's existing scripting DSL — solves exactly the same problem on the workflow side, and would be the first integration point for community-authored blocks.
 
 ---
 
