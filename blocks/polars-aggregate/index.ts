@@ -62,7 +62,7 @@ export default defineBlock({
     const fn = ctx.args.function as typeof FUNCS[number]
     const aggregated = lf
       .groupBy(ctx.args.groupBy)
-      .agg([applyAgg(ctx.args.column, fn)])
+      .agg(applyAgg(ctx.args.column, fn))
 
     const t0 = Date.now()
     const df = await aggregated.collect()
