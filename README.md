@@ -151,9 +151,9 @@ Dataset: 50M rows × 6 columns of synthetic single-cell long-format expression (
 
 | Query | min | median | p95 | peak RSS | result rows |
 |---|---:|---:|---:|---:|---:|
-| Q1: highly-variable genes (lung) | 64 ms | 70 ms | 192 ms | 1.2 GB | 100 |
-| Q2: differential expression (disease vs healthy) | 229 ms | 240 ms | 336 ms | 4.0 GB | 1,000 |
-| Q3: top-5 genes per cell | 1340 ms | 1456 ms | 1980 ms | 4.4 GB | 250,000 |
+| Q1: highly-variable genes (lung) | 62 ms | 69 ms | 204 ms | 1.1 GB | 100 |
+| Q2: differential expression (disease vs healthy) | 221 ms | 227 ms | 322 ms | 4.0 GB | 1,000 |
+| Q3: top-5 genes per cell | 1173 ms | 1257 ms | 1764 ms | 4.1 GB | 250,000 |
 
 _(Apple M-series, 16 GB RAM. 5 runs each, cold cache on run 1, warm on 2–5. Reproduce: `pnpm bench:polars -- --rows 50000000 --runs 5`.)_
 

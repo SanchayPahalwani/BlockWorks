@@ -25,7 +25,8 @@
     "nanoid": "^5",
     "@vue-flow/core": "^1",
     "@vue-flow/background": "^1",
-    "electron-store": "^10"
+    "electron-store": "^10",
+    "nodejs-polars": "0.24.1"
   },
   "devDependencies": {
     "electron": "^36",

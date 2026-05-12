@@ -75,6 +75,15 @@ describe('end-to-end polars pipeline', () => {
     expect(statuses.get('F')?.state).toBe('completed')
     expect(statuses.get('A')?.state).toBe('completed')
 
+    // The canvas badge reads NodeStatus.outputRowCounts; for lazy polars
+    // blocks this must reflect the real count, not 0.
+    const lStatus = statuses.get('L')
+    const fStatus = statuses.get('F')
+    if (lStatus?.state !== 'completed' || fStatus?.state !== 'completed') throw new Error('unreachable')
+    expect(lStatus.outputRowCounts.out).toBe(100_000)
+    expect(fStatus.outputRowCounts.out).toBeGreaterThan(0)
+    expect(fStatus.outputRowCounts.out).toBeLessThanOrEqual(lStatus.outputRowCounts.out)
+
     const aggOut = store.get('A', 'out')
     expect(aggOut).not.toBeNull()
     expect(aggOut!.rowCount).toBeGreaterThan(0)

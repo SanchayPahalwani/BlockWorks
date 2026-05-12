@@ -27,7 +27,7 @@ describe('polars-parquet-load block', () => {
     const [port, frameId] = setOutput.mock.calls[0]
     expect(port).toBe('out')
     expect(isPolarsId(frameId)).toBe(true)
-    const schema = polarsStore.schema(frameId)
+    const schema = await polarsStore.schema(frameId)
     const cols = schema.columns.map((c) => c.name).sort()
     expect(cols).toEqual(['cell_id', 'condition', 'count', 'gene', 'sample', 'tissue'])
   })

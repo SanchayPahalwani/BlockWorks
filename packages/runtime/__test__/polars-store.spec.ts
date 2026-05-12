@@ -16,7 +16,7 @@ describe('polarsStore', () => {
     expect(polarsStore.get('polars:does-not-exist')).toBeNull()
   })
 
-  it('schema returns columns with correct dtypes + rowCount=0 (lazy)', () => {
+  it('schema returns columns with correct dtypes and the real rowCount', async () => {
     const lf = pl.DataFrame({
       gene: ['A', 'B'],
       count: [1, 2],
@@ -24,14 +24,14 @@ describe('polarsStore', () => {
       flag: [true, false],
     }).lazy()
     const id = polarsStore.set(lf)
-    const schema = polarsStore.schema(id)
+    const schema = await polarsStore.schema(id)
     expect(schema.columns.map((c) => c.name).sort()).toEqual(['count', 'flag', 'gene', 'ratio'])
     const byName = Object.fromEntries(schema.columns.map((c) => [c.name, c.dtype]))
     expect(byName.gene).toBe('String')
     expect(byName.count).toBe('Float64')
     expect(byName.ratio).toBe('Float64')
     expect(byName.flag).toBe('Bool')
-    expect(schema.rowCount).toBe(0)
+    expect(schema.rowCount).toBe(2)
   })
 
   it('drop removes the frame', () => {

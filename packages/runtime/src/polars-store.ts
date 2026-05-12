@@ -1,4 +1,4 @@
-import type pl from 'nodejs-polars'
+import pl from 'nodejs-polars'
 import { randomUUID } from 'node:crypto'
 import type { ColumnSchema, FrameSchema } from '@blockwork/sdk'
 
@@ -11,7 +11,8 @@ export function isPolarsId(id: string): boolean {
 interface PolarsStore {
   set(lf: pl.LazyDataFrame): string
   get(id: string): pl.LazyDataFrame | null
-  schema(id: string): FrameSchema
+  schema(id: string): Promise<FrameSchema>
+  toJsonPage(id: string, offset: number, limit: number): Promise<string>
   drop(id: string): void
   clear(): void
 }
@@ -51,7 +52,7 @@ function makeStore(): PolarsStore {
     get(id) {
       return map.get(id) ?? null
     },
-    schema(id) {
+    async schema(id) {
       const lf = map.get(id)
       if (!lf) throw new Error(`PolarsStore: no frame with id ${id}`)
       const probe = lf.fetchSync(0)
@@ -61,7 +62,17 @@ function makeStore(): PolarsStore {
         name,
         dtype: polarsDtypeToColumnDtype(dtypes[i]),
       }))
-      return { columns, rowCount: 0 }
+      // Count-only collect: polars evaluates the plan but doesn't materialize
+      // cell values — cheap on parquet metadata, predicate-only on filters.
+      const countDf = await lf.select(pl.len().alias('rc')).collect()
+      const rowCount = Number(countDf.getColumn('rc').get(0))
+      return { columns, rowCount }
+    },
+    async toJsonPage(id, offset, limit) {
+      const lf = map.get(id)
+      if (!lf) throw new Error(`PolarsStore: no frame with id ${id}`)
+      const df = await lf.slice(offset, limit).collect()
+      return JSON.stringify(df.toRecords())
     },
     drop(id) {
       map.delete(id)
