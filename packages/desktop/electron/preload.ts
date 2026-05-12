@@ -1,60 +1,80 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type {
+  BlockworkIPC,
+  FrameSchema,
+  NodeStatus,
+} from '@blockwork/sdk'
 
-contextBridge.exposeInMainWorld('blockwork', {
+// The renderer sees `window.blockwork` as `BlockworkIPC` (see src/env.d.ts).
+// Declaring the same type on the preload side closes the loop: every method
+// here is forced to match the contract published by @blockwork/sdk, so the
+// IPC channel names, argument shapes, and return types stay in lock-step.
+const api: BlockworkIPC = {
   engine: {
-    loadCsv: (path: string, maxRows?: number) =>
+    loadCsv: (path, maxRows) =>
       ipcRenderer.invoke('engine:loadCsv', path, maxRows),
-    schema: (frameId: string) => ipcRenderer.invoke('engine:schema', frameId),
-    filter: (fid: string, col: string, op: string, val: string) =>
+    schema: (frameId) => ipcRenderer.invoke('engine:schema', frameId),
+    filter: (fid, col, op, val) =>
       ipcRenderer.invoke('engine:filter', fid, col, op, val),
-    aggregate: (fid: string, groupBy: string[], opsJson: string) =>
+    aggregate: (fid, groupBy, opsJson) =>
       ipcRenderer.invoke('engine:aggregate', fid, groupBy, opsJson),
-    sort: (fid: string, col: string, asc: boolean) =>
+    sort: (fid, col, asc) =>
       ipcRenderer.invoke('engine:sort', fid, col, asc),
-    toJsonPage: (fid: string, offset: number, limit: number) =>
+    toJsonPage: (fid, offset, limit) =>
       ipcRenderer.invoke('engine:toJsonPage', fid, offset, limit),
-    getColumnData: (fid: string, col: string) =>
+    getColumnData: (fid, col) =>
       ipcRenderer.invoke('engine:getColumnData', fid, col),
-    columnNames: (fid: string) => ipcRenderer.invoke('engine:columnNames', fid),
-    rowCount: (fid: string) => ipcRenderer.invoke('engine:rowCount', fid),
-    dropFrame: (fid: string) => ipcRenderer.invoke('engine:dropFrame', fid),
+    columnNames: (fid) => ipcRenderer.invoke('engine:columnNames', fid),
+    rowCount: (fid) => ipcRenderer.invoke('engine:rowCount', fid),
+    dropFrame: (fid) => ipcRenderer.invoke('engine:dropFrame', fid),
   },
   workflow: {
-    sync: (workflow: any) => ipcRenderer.invoke('workflow:sync', workflow),
-    invalidateAndExecute: (nodeId: string) =>
+    sync: (workflow) => ipcRenderer.invoke('workflow:sync', workflow),
+    invalidateAndExecute: (nodeId) =>
       ipcRenderer.invoke('workflow:invalidateAndExecute', nodeId),
     executeAll: () => ipcRenderer.invoke('workflow:executeAll'),
-    getAvailableColumns: (nodeId: string, port: string) =>
+    getAvailableColumns: (nodeId, port) =>
       ipcRenderer.invoke('workflow:getAvailableColumns', nodeId, port),
-    saveWorkflow: (path: string) => ipcRenderer.invoke('workflow:saveWorkflow', path),
-    loadWorkflow: (path: string) => ipcRenderer.invoke('workflow:loadWorkflow', path),
-    onNodeStatus: (cb: (event: any) => void) => {
-      const handler = (_event: any, data: any) => cb(data)
+    saveWorkflow: (path) => ipcRenderer.invoke('workflow:saveWorkflow', path),
+    loadWorkflow: (path) => ipcRenderer.invoke('workflow:loadWorkflow', path),
+    onNodeStatus: (cb) => {
+      const handler = (
+        _event: IpcRendererEvent,
+        data: { nodeId: string; status: NodeStatus },
+      ) => cb(data)
       ipcRenderer.on('workflow:nodeStatus', handler)
       return () => ipcRenderer.removeListener('workflow:nodeStatus', handler)
     },
-    onSchemasUpdated: (cb: (schemas: any) => void) => {
-      const handler = (_event: any, data: any) => cb(data)
+    onSchemasUpdated: (cb) => {
+      const handler = (
+        _event: IpcRendererEvent,
+        data: Record<string, Record<string, FrameSchema | null>>,
+      ) => cb(data)
       ipcRenderer.on('workflow:schemasUpdated', handler)
-      return () => ipcRenderer.removeListener('workflow:schemasUpdated', handler)
+      return () =>
+        ipcRenderer.removeListener('workflow:schemasUpdated', handler)
     },
-    onExecutionDone: (cb: () => void) => {
+    onExecutionDone: (cb) => {
       const handler = () => cb()
       ipcRenderer.on('workflow:executionDone', handler)
-      return () => ipcRenderer.removeListener('workflow:executionDone', handler)
+      return () =>
+        ipcRenderer.removeListener('workflow:executionDone', handler)
     },
   },
   registry: {
     listBlocks: () => ipcRenderer.invoke('registry:listBlocks'),
-    registerDynamic: (manifest: any, code: string) =>
+    registerDynamic: (manifest, code) =>
       ipcRenderer.invoke('registry:registerDynamic', manifest, code),
   },
   ai: {
-    generateBlock: (desc: string, name: string | undefined, apiKey: string) =>
+    generateBlock: (desc, name, apiKey) =>
       ipcRenderer.invoke('ai:generateBlock', desc, name, apiKey),
   },
   fs: {
-    selectFile: (filters?: any[]) => ipcRenderer.invoke('fs:selectFile', filters),
-    selectSaveFile: (filters?: any[]) => ipcRenderer.invoke('fs:selectSaveFile', filters),
+    selectFile: (filters) => ipcRenderer.invoke('fs:selectFile', filters),
+    selectSaveFile: (filters) =>
+      ipcRenderer.invoke('fs:selectSaveFile', filters),
   },
-})
+}
+
+contextBridge.exposeInMainWorld('blockwork', api)

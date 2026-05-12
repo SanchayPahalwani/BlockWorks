@@ -14,8 +14,19 @@ import type {
   EngineAPI,
   Workflow,
   BlockDefinition,
+  BlockManifest,
+  FrameSchema,
 } from '@blockwork/sdk'
 import { defineBlock, arg, input, port } from '@blockwork/sdk'
+
+/**
+ * Minimal shape of the Anthropic `/v1/messages` response we consume. We only
+ * read `content[0].text`; the API returns far more, but pinning the shape
+ * keeps the JSON.parse boundary honest.
+ */
+interface AnthropicMessagesResponse {
+  content?: { type: string; text?: string }[]
+}
 import fileLoader from '@blockwork/file-loader'
 import filterTransform from '@blockwork/filter-transform'
 import sortBlock from '@blockwork/sort'
@@ -64,7 +75,9 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
       return engine.loadCsv(path, maxRows ?? undefined)
     },
     async schema(frameId) {
-      return engine.schema(frameId) as any
+      // NAPI bindings are auto-generated and stub `schema()` as `any`; cast
+      // at the boundary so the rest of the codebase consumes a real shape.
+      return engine.schema(frameId) as FrameSchema
     },
     async filter(fid, col, op, val) {
       return engine.filter(fid, col, op, val)
@@ -79,7 +92,8 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
       return engine.toJsonPage(fid, offset, limit)
     },
     async getColumnData(fid, col) {
-      return engine.getColumnData(fid, col)
+      // NAPI returns `any` here; the contract guarantees `unknown[]`.
+      return engine.getColumnData(fid, col) as unknown[]
     },
     async columnNames(fid) {
       return engine.columnNames(fid)
@@ -128,12 +142,15 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
    * their own output schemas ahead of execution (they return `{ data: null }`
    * from outputSchema()), so we must pull from the store after execute.
    */
-  function collectSchemasFromStore(): Record<string, Record<string, any>> {
-    const schemasObj: Record<string, Record<string, any>> = {}
+  function collectSchemasFromStore(): Record<
+    string,
+    Record<string, FrameSchema>
+  > {
+    const schemasObj: Record<string, Record<string, FrameSchema>> = {}
     if (!currentWorkflow) return schemasObj
     for (const node of currentWorkflow.nodes) {
       const outputs = store.getNodeOutputs(node.instanceId)
-      const portSchemas: Record<string, any> = {}
+      const portSchemas: Record<string, FrameSchema> = {}
       for (const [portName, ref] of Object.entries(outputs)) {
         portSchemas[portName] = { columns: ref.columns, rowCount: ref.rowCount }
       }
@@ -154,7 +171,10 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
     // a first guess at their schemas based on static shape inference.
     const schemaGraph = createSchemaGraph(currentWorkflow, registry, store)
     const schemas = schemaGraph.propagate(nodeId)
-    const schemasObj: Record<string, Record<string, any>> = {}
+    const schemasObj: Record<
+      string,
+      Record<string, FrameSchema | null>
+    > = {}
     for (const [key, val] of schemas) schemasObj[key] = val
     mainWindow.webContents.send('workflow:schemasUpdated', schemasObj)
 
@@ -214,26 +234,30 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
   // --- Registry handlers ---
   ipcMain.handle('registry:listBlocks', () => registry.listBlocks())
 
-  ipcMain.handle('registry:registerDynamic', (_, _manifest, code: string) => {
-    const wrappedCode = `
+  ipcMain.handle(
+    'registry:registerDynamic',
+    (_, _manifest: BlockManifest, code: string) => {
+      const wrappedCode = `
       ${code}
       return typeof block !== 'undefined' ? block : null;
     `
-    try {
-      const definition = new Function(
-        'defineBlock',
-        'arg',
-        'input',
-        'port',
-        wrappedCode,
-      )(defineBlock, arg, input, port) as BlockDefinition | null
-      if (!definition)
-        throw new Error('Generated code did not produce a valid block definition')
-      registry.register(definition)
-    } catch (err: any) {
-      throw new Error(`Failed to register dynamic block: ${err.message}`)
-    }
-  })
+      try {
+        const definition = new Function(
+          'defineBlock',
+          'arg',
+          'input',
+          'port',
+          wrappedCode,
+        )(defineBlock, arg, input, port) as BlockDefinition | null
+        if (!definition)
+          throw new Error('Generated code did not produce a valid block definition')
+        registry.register(definition)
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err)
+        throw new Error(`Failed to register dynamic block: ${message}`)
+      }
+    },
+  )
 
   // --- AI handler ---
   ipcMain.handle(
@@ -285,7 +309,7 @@ Respond with JSON only (no markdown, no backticks):
         throw new Error(`AI API error: ${response.status} — ${text}`)
       }
 
-      const data = (await response.json()) as any
+      const data = (await response.json()) as AnthropicMessagesResponse
       const content = data.content?.[0]?.text
       if (!content) throw new Error('AI returned empty response')
 
@@ -295,7 +319,10 @@ Respond with JSON only (no markdown, no backticks):
         .replace(/\n?\s*```\s*$/i, '')
         .trim()
 
-      const parsed = JSON.parse(cleaned)
+      const parsed = JSON.parse(cleaned) as {
+        manifest: BlockManifest
+        code: string
+      }
       return { manifest: parsed.manifest, code: parsed.code }
     },
   )
