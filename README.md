@@ -1,7 +1,6 @@
 # BlockWorks
 
-<!-- Once the repo is pushed, replace OWNER/REPO with the actual GitHub path. -->
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/SanchayPahalwani/BlockWorks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SanchayPahalwani/BlockWorks/actions/workflows/ci.yml)
 
 A reactive visual data pipeline builder. Compose CSV transformations through a node-based canvas. Data lives in a Rust columnar engine; blocks are authored as 25 lines of typed TypeScript; the AI Block Generator produces new blocks from natural-language descriptions — with the SDK types serving as the entire LLM context.
 
