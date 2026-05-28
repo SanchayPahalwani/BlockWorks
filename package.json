@@ -9,7 +9,7 @@
     "dev:desktop": "pnpm -F @blockwork/desktop dev",
     "gen:startups": "tsx scripts/generate-startups.ts",
     "gen:rnaseq": "tsx scripts/generate-rnaseq.ts",
-    "gen:cells": "tsx scripts/generate-cell-expression.ts",
+    "gen:cells": "NODE_OPTIONS='--max-old-space-size=8192' tsx scripts/generate-cell-expression.ts",
     "bench:polars": "pnpm -F @blockwork/polars-benchmark bench",
     "lint": "turbo lint"
   },

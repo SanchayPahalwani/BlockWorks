@@ -8,9 +8,9 @@ A reactive visual data pipeline builder. Compose CSV transformations through a n
 
 ## Demo
 
-> **🎥 Watch the 10-minute demo:** _(link added after recording)_
+> **🎥 Watch the 6-minute walkthrough:** _(link added after recording)_
 
-The demo covers: live canvas execution on a sample-metadata pipeline, the Rust/TypeScript bridge, SDK authoring with `defineBlock()`, AI-generated blocks via Claude, and 100K-row performance.
+The demo covers: live canvas execution on a sample-metadata pipeline, the Rust/TypeScript bridge, SDK authoring with `defineBlock()`, AI-generated blocks via Claude, 50M-row Polars analytics, and reproducible benchmarks.
 
 ## Screens
 
@@ -155,13 +155,13 @@ _(Numbers from an Apple M-series machine — regenerate with `pnpm -F @blockwork
 
 The custom Rust engine handles the visual-pipeline use case to ~100K rows. For analytical queries at scale, BlockWorks ships three Polars-backed blocks (`polars-parquet-load`, `polars-filter`, `polars-aggregate`) and a standalone benchmark in [`packages/polars-benchmark`](packages/polars-benchmark) that runs three story-driven queries you'd see in single-cell analysis.
 
-Dataset: 50M rows × 6 columns of synthetic single-cell long-format expression (`cell_id`, `gene`, `count`, `sample`, `tissue`, `condition`). ~50K cells × 1K marker genes × 500 samples. Generate locally with `pnpm gen:cells -- --rows 50000000 --seed 42` (deterministic; the 732 MB Parquet is gitignored).
+Dataset: 50M rows × 6 columns of synthetic single-cell long-format expression (`cell_id`, `gene`, `count`, `sample`, `tissue`, `condition`). ~50K cells × ~7.4K real HGNC gene symbols (Zipfian-sampled — housekeeping genes like GAPDH/ACTB/B2M dominate, rare genes appear sparsely) × 500 samples. Generate locally with `pnpm gen:cells -- --rows 50000000 --seed 42` (deterministic; the 732 MB Parquet is gitignored).
 
 | Query | min | median | p95 | peak RSS | result rows |
 |---|---:|---:|---:|---:|---:|
-| Q1: highly-variable genes (lung) | 62 ms | 69 ms | 204 ms | 1.1 GB | 100 |
-| Q2: differential expression (disease vs healthy) | 221 ms | 227 ms | 322 ms | 4.0 GB | 1,000 |
-| Q3: top-5 genes per cell | 1173 ms | 1257 ms | 1764 ms | 4.1 GB | 250,000 |
+| Q1: highly-variable genes (lung) | 82 ms | 94 ms | 218 ms | 1.2 GB | 100 |
+| Q2: differential expression (disease vs healthy) | 442 ms | 674 ms | 776 ms | 3.7 GB | 7,431 |
+| Q3: top-5 genes per cell | 3298 ms | 3466 ms | 4856 ms | 3.4 GB | 250,000 |
 
 _(Apple M-series, 16 GB RAM. 5 runs each, cold cache on run 1, warm on 2–5. Reproduce: `pnpm bench:polars -- --rows 50000000 --runs 5`.)_
 
@@ -238,7 +238,7 @@ pnpm dev:desktop        # Electron in dev mode
 pnpm test               # all test suites (rust + ts)
 pnpm test:types         # SDK type-level checks
 pnpm -F @blockwork/data-engine bench           # 100K-row Rust-engine benchmark
-pnpm gen:cells -- --rows 50000000 --seed 42     # generate the 50M Polars fixture (one-time, ~40 s, 732 MB)
+pnpm gen:cells -- --rows 50000000 --seed 42     # generate the 50M Polars fixture (one-time, ~40 s, 732 MB; script bumps Node heap to 8 GB)
 pnpm bench:polars -- --rows 50000000 --runs 5   # 50M-row Polars benchmark (Q1/Q2/Q3, ~25 s total)
 ```
 

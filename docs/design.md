@@ -382,7 +382,7 @@ The integration uses a **sidecar store + prefix-dispatch** pattern that adds Pol
 
 What this proves about the SDK design: a new engine slotted in via a prefix convention and ~80 lines of runtime glue, without a port-type explosion. The rest of the runtime (FrameStore, executor, IPC layer) stays oblivious to the new engine. That is the SDK signal — composition over modification at the contract boundary.
 
-The 50M-row benchmark (Q1 highly-variable genes, Q2 differential expression, Q3 top-N per cell) lives in `packages/polars-benchmark/` and reproduces with `pnpm gen:cells -- --rows 50000000 --seed 42 && pnpm bench:polars -- --rows 50000000 --runs 5`. Numbers in the README.
+The 50M-row benchmark (Q1 highly-variable genes, Q2 differential expression, Q3 top-N per cell) lives in `packages/polars-benchmark/` and reproduces with `pnpm gen:cells -- --rows 50000000 --seed 42 && pnpm bench:polars -- --rows 50000000 --runs 5` (the `gen:cells` script raises Node's heap to 8 GB; without it, V8 OOMs at 50M rows). Numbers in the README.
 
 ---
 

@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-05-09T07:58:19.120Z",
+  "generatedAt": "2026-05-23T09:56:22.364Z",
   "results": [
     {
       "query": "Q1: highly-variable genes (lung)",
       "rows": 50000000,
       "runs": 5,
       "ms": [
-        204,
-        69,
-        74,
-        62,
-        62
+        218,
+        97,
+        94,
+        90,
+        82
       ],
-      "peakRssMb": 1182,
+      "peakRssMb": 1190,
       "resultRows": 100
     },
     {
@@ -20,27 +20,27 @@
       "rows": 50000000,
       "runs": 5,
       "ms": [
-        322,
-        268,
-        226,
-        227,
-        221
+        775,
+        776,
+        674,
+        564,
+        442
       ],
-      "peakRssMb": 4016,
-      "resultRows": 1000
+      "peakRssMb": 3759,
+      "resultRows": 7431
     },
     {
       "query": "Q3: top-5 genes per cell",
       "rows": 50000000,
       "runs": 5,
       "ms": [
-        1764,
-        1490,
-        1183,
-        1257,
-        1173
+        3466,
+        3298,
+        3433,
+        3897,
+        4856
       ],
-      "peakRssMb": 4187,
+      "peakRssMb": 3503,
       "resultRows": 250000
     }
   ]
