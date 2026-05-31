@@ -8,10 +8,16 @@ export interface GeneratedBlock {
   code: string
 }
 
+export interface ContextSummary {
+  nodeCount: number
+  nodesWithSchemas: number
+}
+
 export function useAIBlockGenerator() {
   const isGenerating = ref(false)
   const error = ref<string | null>(null)
   const result = ref<GeneratedBlock | null>(null)
+  const lastContextSummary = ref<ContextSummary | null>(null)
   const apiKey = ref<string>(localStorage.getItem('blockwork.anthropicApiKey') || '')
 
   function setApiKey(key: string) {
@@ -30,6 +36,7 @@ export function useAIBlockGenerator() {
     try {
       const resp = await window.blockwork.ai.generateBlock(description, name, apiKey.value)
       result.value = { manifest: resp.manifest, code: resp.code }
+      lastContextSummary.value = resp.contextSummary
     } catch (err: unknown) {
       error.value = (err as Error)?.message || String(err)
     } finally {
@@ -62,7 +69,19 @@ export function useAIBlockGenerator() {
   function clear() {
     result.value = null
     error.value = null
+    lastContextSummary.value = null
   }
 
-  return { isGenerating, error, result, apiKey, setApiKey, generateBlock, addToCanvas, loadDemo, clear }
+  return {
+    isGenerating,
+    error,
+    result,
+    lastContextSummary,
+    apiKey,
+    setApiKey,
+    generateBlock,
+    addToCanvas,
+    loadDemo,
+    clear,
+  }
 }

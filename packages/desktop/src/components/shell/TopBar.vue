@@ -9,7 +9,7 @@ const emit = defineEmits<{
   <div class="topbar">
     <div class="logo">
       <span class="logo-icon">◈</span>
-      <span class="logo-text">Blockwork</span>
+      <span class="logo-text">BlockWorks</span>
     </div>
     <div class="actions">
       <button class="action-btn" @click="emit('open')">Open</button>

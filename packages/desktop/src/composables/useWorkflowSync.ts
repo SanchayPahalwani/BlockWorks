@@ -51,6 +51,27 @@ export function useWorkflowSync() {
     { deep: true },
   )
 
+  // Watch connection IDs → schedule execute for the downstream node when an edge is added.
+  // Pairs with the args watcher: dropping an edge from upstream → downstream fires execution
+  // on its own, without requiring the user to also change an arg. Reuses the per-node 300ms
+  // debounce, so concurrent triggers (e.g. edge-add while args change) collapse.
+  const knownConnectionIds = new Set<string>()
+  watch(
+    () => workflowStore.connections.map((c) => c.id),
+    (curr) => {
+      for (const c of workflowStore.connections) {
+        if (!knownConnectionIds.has(c.id)) {
+          knownConnectionIds.add(c.id)
+          scheduleExecute(c.to.nodeId)
+        }
+      }
+      const currIds = new Set(curr)
+      for (const id of [...knownConnectionIds]) {
+        if (!currIds.has(id)) knownConnectionIds.delete(id)
+      }
+    },
+  )
+
   // Receive node status events
   const unsubStatus = window.blockwork.workflow.onNodeStatus(({ nodeId, status }) => {
     workflowStore.setNodeStatus(nodeId, status)

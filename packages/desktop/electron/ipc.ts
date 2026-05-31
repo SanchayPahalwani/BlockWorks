@@ -36,6 +36,82 @@ import polarsFilter from '@blockwork/polars-filter'
 import polarsAggregate from '@blockwork/polars-aggregate'
 
 /**
+ * Format the current workflow's nodes and materialized output schemas into
+ * a text block that gets prepended to the AI generator's system prompt.
+ *
+ * Without this, the LLM is told the SDK shape but not what data it'll be
+ * wired to — so any "uses real columns" guarantee is luck. With it, the
+ * generator can produce blocks whose run() references the actual columns
+ * of the upstream parquet/csv frames in the user's current workflow.
+ *
+ * Empty string when no workflow is loaded or no nodes exist; the system
+ * prompt then degrades back to context-blind authorship without breaking.
+ */
+function formatWorkflowContext(
+  workflow: Workflow | null,
+  schemas: Record<string, Record<string, FrameSchema>>,
+): string {
+  if (!workflow || workflow.nodes.length === 0) return ''
+  const lines: string[] = []
+  lines.push('<current-workflow>')
+  lines.push('The current workflow has these nodes and their materialized output schemas:')
+  lines.push('')
+  for (const node of workflow.nodes) {
+    const args = JSON.stringify(node.args ?? {})
+    lines.push(`- ${node.instanceId} (block: ${node.blockId}, args: ${args})`)
+    const nodeSchemas = schemas[node.instanceId]
+    if (nodeSchemas && Object.keys(nodeSchemas).length > 0) {
+      for (const [portName, frame] of Object.entries(nodeSchemas)) {
+        const cols = frame.columns.map((c) => `${c.name} (${c.dtype})`).join(', ')
+        lines.push(`  output port "${portName}": ${frame.rowCount} rows; columns: ${cols}`)
+      }
+    } else {
+      lines.push('  (not yet executed; output schema not materialized)')
+    }
+  }
+  if (workflow.connections.length > 0) {
+    lines.push('')
+    lines.push('Connections (upstream → downstream):')
+    for (const c of workflow.connections) {
+      lines.push(`- ${c.from.nodeId}.${c.from.port} → ${c.to.nodeId}.${c.to.port}`)
+    }
+  }
+  lines.push('')
+  lines.push(
+    'Reference real column names from the schemas above when authoring the block. ' +
+      'If a column needed by the prompt does not appear in any output schema, prefer a columnSelect arg over hardcoding a guess.',
+  )
+  lines.push('</current-workflow>')
+  return lines.join('\n')
+}
+
+/**
+ * Format the catalog of already-registered blocks (built-in + dynamic) so
+ * the LLM can recommend re-using one (or composing with it) instead of
+ * silently generating a redundant block.
+ */
+function formatRegisteredBlocks(manifests: BlockManifest[]): string {
+  if (manifests.length === 0) return ''
+  const lines: string[] = []
+  lines.push('<registered-blocks>')
+  lines.push('These blocks are already registered and available on the palette:')
+  lines.push('')
+  for (const m of manifests) {
+    const inputs = m.inputs.map((p) => p.name).join(', ') || '—'
+    const outputs = m.outputs.map((p) => p.name).join(', ') || '—'
+    const args = m.args.map((a) => `${a.name}:${a.type}`).join(', ') || '—'
+    lines.push(`- ${m.id} — ${m.description}`)
+    lines.push(`  inputs: [${inputs}]  outputs: [${outputs}]  args: [${args}]`)
+  }
+  lines.push('')
+  lines.push(
+    "If one of the blocks above already implements the user's request, note that in the generated manifest's `description` (e.g. \"Equivalent to @blockwork/polars-aggregate with groupBy=['tissue']\"). Still emit a runnable block.",
+  )
+  lines.push('</registered-blocks>')
+  return lines.join('\n')
+}
+
+/**
  * Walk a loaded workflow and resolve relative `filePath` args against the
  * directory of the workflow file. Absolute paths are left untouched.
  *
@@ -266,13 +342,21 @@ export function setupIpc(mainWindow: BrowserWindow): () => void {
       // SDK types string is populated in Task 7
       const { SDK_TYPES_STRING } = await import('../src/generated/sdk-types-string.js')
 
+      const storeSchemas = collectSchemasFromStore()
+      const workflowContext = formatWorkflowContext(currentWorkflow, storeSchemas)
+      const blocksContext = formatRegisteredBlocks(registry.listBlocks())
+      const contextSummary = {
+        nodeCount: currentWorkflow?.nodes.length ?? 0,
+        nodesWithSchemas: Object.keys(storeSchemas).length,
+      }
+
       const systemPrompt = `You are a code generator for the Blockwork SDK.
 Generate a block using the defineBlock() API.
 
 <sdk-types>
 ${SDK_TYPES_STRING}
 </sdk-types>
-
+${workflowContext ? '\n' + workflowContext + '\n' : ''}${blocksContext ? '\n' + blocksContext + '\n' : ''}
 RULES:
 - Use defineBlock() with input/port builders
 - Use ctx.engine methods for all data operations (filter, aggregate, sort, loadCsv)
@@ -280,6 +364,17 @@ RULES:
 - Assign the result of defineBlock() to a variable called "block": const block = defineBlock({...})
 - Only use EngineAPI methods — no raw data manipulation
 - Do NOT use import/export/require — defineBlock, input, and port are provided as globals
+
+ASYNC DISCIPLINE (a block that never resolves is the #1 failure mode):
+- Every ctx.engine.* call returns a Promise — always \`await\` it.
+- Never construct \`new Promise(...)\` by hand. Never use setTimeout/setInterval/while-true loops.
+- run() must call ctx.setOutput(port, frameId) for every declared output port before returning.
+
+POLARS-BACKED INPUTS (read carefully — silent hangs originate here):
+- Upstream nodes whose blockId starts with \`@blockwork/polars-\` (polars-parquet-load, polars-filter, polars-aggregate) produce frame IDs prefixed \`polars:\` and live in a sidecar PolarsStore, not the Rust engine.
+- For \`polars:\` frame IDs, only ctx.engine.schema(), toJsonPage(), and dropFrame() are polars-aware. Calling ctx.engine.filter / aggregate / sort / getColumnData / columnNames / rowCount on a \`polars:\` frame goes to the Rust engine and will throw \`Frame not found: polars:…\` — your block errors instead of producing output.
+- If the user's request needs row-level operations on a polars-backed input, set the output to the input frameId unchanged and write the block's manifest description to explain that an upstream \`@blockwork/polars-aggregate\` is required to materialize the frame first. Do NOT try to wrap the polars frame in a Promise that waits — the block will hang.
+- If you can answer the request purely from ctx.getInput(port).columns/rowCount (e.g. schema introspection, row count display), do that and setOutput the input frameId unchanged.
 
 Respond with JSON only (no markdown, no backticks):
 { "manifest": {...}, "code": "..." }`
@@ -292,7 +387,7 @@ Respond with JSON only (no markdown, no backticks):
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-sonnet-4-6',
           max_tokens: 2000,
           system: systemPrompt,
           messages: [
@@ -323,7 +418,7 @@ Respond with JSON only (no markdown, no backticks):
         manifest: BlockManifest
         code: string
       }
-      return { manifest: parsed.manifest, code: parsed.code }
+      return { manifest: parsed.manifest, code: parsed.code, contextSummary }
     },
   )
 

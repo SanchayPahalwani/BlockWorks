@@ -22,12 +22,12 @@ export function formatRow(r: QueryResult): string {
   const s = summarize(r.ms)
   return [
     r.query.padEnd(48),
-    `${r.rows.toLocaleString()} rows`.padEnd(15),
+    `${r.rows.toLocaleString('en-US')} rows`.padEnd(15),
     `min ${s.min} ms`.padEnd(13),
     `med ${s.median} ms`.padEnd(13),
     `p95 ${s.p95} ms`.padEnd(13),
     `peak ${r.peakRssMb} MB`.padEnd(15),
-    `→ ${r.resultRows.toLocaleString()} rows`,
+    `→ ${r.resultRows.toLocaleString('en-US')} rows`,
   ].join('  ')
 }
 

@@ -14,7 +14,9 @@ The demo covers: live canvas execution on a sample-metadata pipeline, the Rust/T
 
 ## Screens
 
-> _(screenshot / GIF placeholder — add after demo recording)_
+![50M-row Polars pipeline running on the canvas with output table](docs/screens/01-canvas-50m.png)
+
+*Polars Parquet Load → Filter → Aggregate → Sort, all running reactively on 50M rows of synthetic single-cell expression data.*
 
 ---
 
@@ -67,6 +69,10 @@ export default defineBlock({
 
 A single `defineBlock()` call. Record-style args and ports. Type inference flows from `input.enum(['eq','gt'])` all the way to `ctx.args.operator: 'eq' | 'gt'`. Column-select dropdowns populate automatically from upstream schema — the block author never wires column names by hand.
 
+![TypeScript inference flowing from input.enum to ctx.args.operator](docs/screens/02-sdk-types.png)
+
+*Hover on `ctx.args.operator` inside `run()` — the literal-union type flows from the argument definition with no generics on the author's side.*
+
 ---
 
 ## AI Block Generator
@@ -77,6 +83,8 @@ Three pre-baked demo blocks ship with the app for API-key-less exploration:
 - **High Value Filter** — column-select + numeric threshold
 - **Region Summary** — group-by with Count + Sum + Mean
 - **Multi-Column Statistics** — descriptive stats across a numeric column
+
+![AI Block Generator producing a typed defineBlock body from a bio-flavored prompt](docs/screens/03-ai-generator.png)
 
 ### Security note (demo-only)
 
@@ -166,6 +174,8 @@ Dataset: 50M rows × 6 columns of synthetic single-cell long-format expression (
 _(Apple M-series, 16 GB RAM. 5 runs each, cold cache on run 1, warm on 2–5. Reproduce: `pnpm bench:polars -- --rows 50000000 --runs 5`.)_
 
 Q3 (top-N per cell) is the hardest — a window-style ordinal rank across ~50K cell partitions, not Polars's most-optimized path. The numbers reflect that honestly; in production this would be precomputed against a per-cell summary table rather than ranked on the fly.
+
+![50M-row Polars benchmark terminal output, 5 runs each, on an Apple M-series machine](docs/screens/04-polars-bench.png)
 
 ### How the SDK absorbed Polars
 

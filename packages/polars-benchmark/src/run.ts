@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   }
 
   console.log(`Benchmarking on ${parquet}`)
-  console.log(`${args.rows.toLocaleString()} rows × ${args.runs} runs each\n`)
+  console.log(`${args.rows.toLocaleString('en-US')} rows × ${args.runs} runs each\n`)
 
   // Sniff which conditions exist for Q2 (small fixtures may lack 'healthy')
   const conditionsSeen = (
