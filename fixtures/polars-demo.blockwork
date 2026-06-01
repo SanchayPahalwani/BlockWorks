@@ -7,7 +7,7 @@
       {
         "instanceId": "n1",
         "blockId": "@blockwork/polars-parquet-load",
-        "args": { "filePath": "./cell-expression-50m.parquet" },
+        "args": { "filePath": "./cell-expression-100k.parquet" },
         "position": { "x": 100, "y": 200 }
       },
       {

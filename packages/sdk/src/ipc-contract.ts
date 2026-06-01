@@ -76,13 +76,18 @@ export interface BlockworkIPC {
   ai: {
     /**
      * Ask the AI to generate a block from a natural-language description.
-     * Returns the manifest and source code.
+     * Returns the manifest, source code, and a summary of the canvas context
+     * the model was grounded against (used by the UI to show a hint).
      */
     generateBlock(
       description: string,
       name: string | undefined,
       apiKey: string,
-    ): Promise<{ manifest: BlockManifest; code: string }>
+    ): Promise<{
+      manifest: BlockManifest
+      code: string
+      contextSummary: { nodeCount: number; nodesWithSchemas: number }
+    }>
   }
 
   /** File-system dialogs */

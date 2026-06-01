@@ -47,6 +47,23 @@ export interface BlockContext<TArgs = Record<string, unknown>> {
 // opsJson is JSON.stringify of: [{ column: 'colName', func: 'Sum' | 'Mean' | 'Min' | 'Max' | 'Count' }, ...]
 
 // === defineBlock shape ===
-// defineBlock({ id, version, name, description, inputs, outputs, args, outputSchema?, validate?, run })
+// defineBlock({ id, version, name, description, inputs, outputs, args, validate?, outputSchema?, run })
 // returns { manifest, factory }
+//
+// inputs/outputs: Record<string, PortDef>  — keys become port names (use port.flexible / port.typed)
+// args:           Record<string, ArgDef>   — keys become arg names (use input.string / number / enum / file / columnSelect)
+//
+// validate?: (args, inputs) => ValidationError[]
+//   - args:   plain object of arg values keyed by arg name (this is NOT a BlockContext — it has no .engine/.log/.getInput/.setOutput)
+//   - inputs: plain object of input schemas keyed by port name; each value is FrameSchema | null
+//   - return [] when valid, or [{ arg?: string, message: string }, ...] when not
+//   - example: validate: (args, inputs) => { const s = inputs['data']; return s ? [] : [{ message: 'connect data input' }] }
+//
+// outputSchema?: (inputs, args) => Record<outputPortName, FrameSchema | null>
+//   - NOTE: argument order is (inputs, args) — OPPOSITE of validate. Both are plain objects, not BlockContext.
+//
+// run: async (ctx: BlockContext) => void
+//   - This is the ONLY hook that receives a BlockContext. Use ctx.args, ctx.engine, ctx.getInput, ctx.setOutput, ctx.inputSchemas, ctx.log here.
+//
+// interface ValidationError { arg?: string; message: string }
 `

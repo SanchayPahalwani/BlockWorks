@@ -8,6 +8,10 @@ It covers: the SDK type-inference mechanics, the contract-first IPC boundary, th
 
 The project itself is a **reactive visual data pipeline builder** — a desktop app where users compose data transformations through a node-based canvas, powered by a Rust columnar engine and an AI block generator that proves the SDK types are LLM-friendly.
 
+### Prior art / influences
+
+The block-authoring surface was designed as a deliberate contrast to Platforma.bio's `@platforma-sdk/model` (the chainable `BlockModelV3` staged builder; Model/Workflow/UI sibling packages; axis-aware `PFrame`/`PColumn` primitives with lineage; Tengo as a sandboxable workflow DSL; the `block-tools` registry). BlockWorks collapses that surface to a single-object `defineBlock()` to probe how far one clean, LLM-legible declaration can go — accepting the trade-offs (no per-stage generic narrowing, no package-level isolation) on purpose. The README's *Prior Art* section tracks where each Platforma choice is the right one at production scale.
+
 ---
 
 ## 0. Coding & Design Paradigms

@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useAIBlockGenerator } from '../../composables/useAIBlockGenerator'
 import { useBlockManifests } from '../../composables/useBlockManifests'
+import { useWorkflowStore } from '../../stores/workflow'
 import highValueFilterDemo from '../../fixtures/ai-demo-blocks/high-value-filter.json'
 import regionSummaryDemo from '../../fixtures/ai-demo-blocks/region-summary.json'
 import multiColumnStatsDemo from '../../fixtures/ai-demo-blocks/multi-column-stats.json'
@@ -10,9 +11,34 @@ import type { BlockManifest } from '@blockwork/sdk'
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
-const { isGenerating, error, result, apiKey, setApiKey, generateBlock, addToCanvas, loadDemo, clear } =
-  useAIBlockGenerator()
+const {
+  isGenerating,
+  error,
+  result,
+  lastContextSummary,
+  apiKey,
+  setApiKey,
+  generateBlock,
+  addToCanvas,
+  loadDemo,
+  clear,
+} = useAIBlockGenerator()
 const manifests = useBlockManifests()
+const workflow = useWorkflowStore()
+
+// Pre-generation: count nodes on the canvas; schemas are populated post-Execute
+// (we don't know `nodesWithSchemas` until the handler tells us in its response).
+const liveNodeCount = computed(() => workflow.nodes.length)
+
+const contextHint = computed<string | null>(() => {
+  if (lastContextSummary.value) {
+    const { nodeCount, nodesWithSchemas } = lastContextSummary.value
+    if (nodeCount === 0) return null
+    return `Used context from ${nodeCount} node${nodeCount === 1 ? '' : 's'} (${nodesWithSchemas} with schemas).`
+  }
+  if (liveNodeCount.value === 0) return null
+  return `Using context from ${liveNodeCount.value} node${liveNodeCount.value === 1 ? '' : 's'} on the canvas. Run Execute first for best results.`
+})
 
 const description = ref('')
 const blockName = ref('')
@@ -83,6 +109,8 @@ const codePreview = computed(() => {
             @input="onApiKeyInput"
             placeholder="sk-ant-…"
           />
+
+          <div v-if="contextHint" class="context-hint">{{ contextHint }}</div>
 
           <div class="btn-row">
             <button class="btn-primary" :disabled="isGenerating || !description.trim()" @click="onGenerate">
@@ -181,6 +209,14 @@ const codePreview = computed(() => {
   padding: 6px 14px; font-size: 12px; cursor: pointer;
 }
 .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-light); }
+.context-hint {
+  font-size: 11px; color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  margin-top: 4px;
+}
 .error-box {
   background: rgba(233,69,96,0.12); color: var(--accent-danger);
   border: 1px solid var(--accent-danger); border-radius: var(--radius-sm);

@@ -60,13 +60,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
   overflow: hidden;
 }
 .sidebar {
-  grid-column: 1; grid-row: 1 / 4;
+  grid-column: 1; grid-row: 2 / 4;
   border-right: 1px solid var(--border);
   padding: 12px;
   background: var(--bg-secondary);
   overflow: hidden;
 }
-.topbar { grid-column: 2; grid-row: 1; border-bottom: 1px solid var(--border); }
+.topbar { grid-column: 1 / 3; grid-row: 1; border-bottom: 1px solid var(--border); }
 .canvas { grid-column: 2; grid-row: 2; overflow: hidden; background: var(--bg-primary); }
 .canvas-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 12px; }
 .output { grid-column: 2; grid-row: 3; border-top: 1px solid var(--border); overflow: hidden; }

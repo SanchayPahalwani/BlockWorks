@@ -21,6 +21,35 @@ import type { FrameStore } from './store.js'
 import type { Scheduler, ExecutionPlan } from './scheduler.js'
 
 /**
+ * Hard cap on a single block's run(). The longest legitimate operation we've
+ * seen is the polars Q3 window-rank at ~2s on 50M rows, so 60s gives ~30×
+ * headroom while still catching AI-generated blocks that await a promise
+ * that never resolves (the actual failure mode that motivated this).
+ */
+const BLOCK_RUN_TIMEOUT_MS = 60_000
+
+declare const clearTimeout: (handle: ReturnType<typeof setTimeout>) => void
+declare const setTimeout: (cb: () => void, ms: number) => { ref?: () => void }
+
+function runWithTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Error(
+            `Block execution exceeded ${ms / 1000}s — likely an unresolved promise inside run() (e.g. \`await new Promise(() => {})\` or a hung engine call).`,
+          ),
+        ),
+      ms,
+    )
+  })
+  return Promise.race([p, timeout]).finally(() => {
+    if (timer) clearTimeout(timer)
+  })
+}
+
+/**
  * Executes an execution plan level-by-level, running nodes in parallel within each level.
  */
 export interface Executor {
@@ -104,9 +133,25 @@ export function createExecutor(
               }
             }
 
-            // Call validate() if it exists
+            // Call validate() if it exists. Wrap in try/catch so a thrown
+            // exception (e.g. an AI-generated block with a wrong signature)
+            // surfaces as a validationError in the UI rather than rejecting
+            // the whole executePlan and leaving the node stuck on `running`.
             if (model.validate) {
-              const errors = model.validate(wfNode.args, inputSchemas)
+              let errors
+              try {
+                errors = model.validate(wfNode.args, inputSchemas)
+              } catch (err) {
+                const message = err instanceof Error ? err.message : String(err)
+                const valStatus: NodeStatus = {
+                  state: 'validationError',
+                  errors: [{ message: `Block validate() crashed: ${message}` }],
+                }
+                statusMap.set(nodeId, valStatus)
+                onStatus(nodeId, valStatus)
+                markDescendantsBlocked(nodeId, blocked, scheduler, statusMap, onStatus)
+                return
+              }
               if (errors.length > 0) {
                 const valStatus: NodeStatus = { state: 'validationError', errors }
                 statusMap.set(nodeId, valStatus)
@@ -146,7 +191,10 @@ export function createExecutor(
             // Execute
             const startTime = Date.now()
             try {
-              await model.run(ctx)
+              await runWithTimeout(
+                Promise.resolve().then(() => model.run(ctx)),
+                BLOCK_RUN_TIMEOUT_MS,
+              )
 
               // Store pending outputs
               for (const [port, frameId] of Object.entries(pendingOutputs)) {
